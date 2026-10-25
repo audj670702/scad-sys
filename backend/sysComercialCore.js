@@ -1,7 +1,11 @@
 /* ==========================================================
    TIPO:      BACKEND (módulo compartido SYS)
    ARCHIVO:   sysComercialCore.js  →  en Wix: backend/sysComercialCore.js
-   VERSIÓN:   v1.0 · 2026-10-25
+   VERSIÓN:   v1.1 · 2026-10-25
+   CAMBIOS v1.1: EO vencidas (titular sin plan durante N días desde el fin de
+              su última orden), desactivación de la EO y sus usuarios
+              (motivoBaja PLAN_VENCIDO) y reactivación de esa misma EO si el
+              titular vuelve a comprar.
    ORIGEN:    Parte comercial de REDES (redesCore.js v1.2), normalizada para
               cualquier APP de SCaD que se venda con Wix Pricing Plans.
    QUÉ HACE:  · Planes vigentes de un miembro (órdenes ACTIVE de la APP).
@@ -25,6 +29,8 @@ const COL = { usr: 'SCaD_USR', eo: 'SCaD_EO' };
 const OPT = { suppressAuth: true };
 const LIMITE = 1000;
 const MINUTO = 60000;
+const DIA = 24 * 60 * MINUTO;
+export const MOTIVO_VENCIDO = 'PLAN_VENCIDO';
 
 // Cuenta de asistencia SYS (silenciosa): se agrega como admSys a cada EO de
 // autoservicio. Es la misma que usa REDES.
@@ -130,8 +136,75 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     return eos.filter(e => e.activo !== false && usrs.some(u => u._id === idDe(e.admPrincipal)));
   }
 
+  async function todos(q) {
+    let r = await q.limit(LIMITE).find(OPT);
+    const out = [...r.items];
+    while (r.hasNext()) { r = await r.next(); out.push(...r.items); }
+    return out;
+  }
+
+  /** null si el miembro tiene un plan de la APP activo; si no, cuándo terminó su última orden. */
+  async function finDeServicio(memberId, eo) {
+    const res = await listarOrdenes({ buyerIds: [memberId], planIds: idsPlanes })
+      .catch(err => { console.error('[sysComercial] órdenes', err); return null; });
+    if (!res) return null; // sin respuesta de Pricing: no se decide nada
+    const ords = res.orders || [];
+    if (ords.some(o => o.status === 'ACTIVE')) return null;
+    const fechas = ords.map(o => new Date(o.endDate || o.updatedDate || o._updatedDate || 0).getTime()).filter(t => t > 0);
+    const alta = eo && eo.fechaAlta ? new Date(eo.fechaAlta).getTime() : 0;
+    return new Date(fechas.length ? Math.max(...fechas) : alta);
+  }
+
+  /** EO comerciales activas cuyo titular lleva `dias` o más sin plan vigente. */
+  async function eosVencidas(dias = 30) {
+    const limite = ahora().getTime() - dias * DIA;
+    const eos = await todos(data.query(COL.eo).eq('app', APP).eq('accesoPricing', true).eq('activo', true));
+    const out = [];
+    for (const eo of eos) {
+      const t = await titularDe(eo);
+      const fin = t && t.memberId ? await finDeServicio(t.memberId, eo) : new Date(eo.fechaAlta || 0);
+      if (fin && fin.getTime() <= limite) out.push(eo);
+    }
+    return out;
+  }
+
+  /** Desactiva la EO y todos sus usuarios de la APP (no se borran). */
+  async function desactivarEO(eo, motivo = MOTIVO_VENCIDO) {
+    const fecha = ahora();
+    const usrs = await todos(data.query(COL.usr).eq('app', APP).eq('enteOperador', eo.codigoContexto).eq('activo', true));
+    for (const u of usrs) await data.update(COL.usr, { ...u, activo: false, fechaBaja: fecha, fechaActualizacion: fecha }, OPT);
+    return data.update(COL.eo, { ...eo, activo: false, fechaBaja: fecha, motivoBaja: motivo, fechaActualizacion: fecha }, OPT);
+  }
+
+  /** EO que este miembro tuvo como titular y se desactivó por plan vencido. */
+  async function eoReactivable(memberId) {
+    const usrs = await todos(data.query(COL.usr).eq('app', APP).eq('memberId', memberId).eq('activo', false));
+    if (!usrs.length) return null;
+    const eos = await todos(data.query(COL.eo).eq('app', APP).hasSome('codigoContexto', usrs.map(u => texto(u.enteOperador))));
+    const eo = eos.find(e => e.activo === false && e.motivoBaja === MOTIVO_VENCIDO && usrs.some(u => u._id === idDe(e.admPrincipal)));
+    return eo ? { eo, usr: usrs.find(u => u._id === idDe(eo.admPrincipal)) } : null;
+  }
+
+  /** Reactiva la EO y los usuarios que se desactivaron con ella (sin historial previo). */
+  async function reactivarEO(previa) {
+    const fecha = ahora();
+    const baja = previa.eo.fechaBaja ? new Date(previa.eo.fechaBaja).getTime() : null;
+    const usrs = await todos(data.query(COL.usr).eq('app', APP).eq('enteOperador', previa.eo.codigoContexto).eq('activo', false));
+    let titular = null;
+    for (const u of usrs) {
+      const juntos = baja !== null && u.fechaBaja && Math.abs(new Date(u.fechaBaja).getTime() - baja) < MINUTO;
+      if (!juntos && u._id !== previa.usr._id) continue;
+      const act = await data.update(COL.usr, { ...u, activo: true, fechaBaja: null, fechaActualizacion: fecha,
+        ...(u._id === previa.usr._id ? { activoPricing: true, ultimaVerificacionAcceso: fecha } : {}) }, OPT);
+      if (u._id === previa.usr._id) titular = act;
+    }
+    const eo = await data.update(COL.eo, { ...previa.eo, activo: true, fechaBaja: null, motivoBaja: '', fechaActualizacion: fecha }, OPT);
+    return { eo, usr: titular || previa.usr };
+  }
+
   /**
    * Registro de empresa por autoservicio (titular con plan vigente y sin EO).
+   * Si ya tuvo una EO desactivada por plan vencido, se reactiva esa misma.
    * @param {{memberId:string, loginEmail:string}} ident  desde la sesión de Wix
    * @param {{nombre:string, corto?:string, nombrePersona:string, apellidoPaterno:string,
    *          apellidoMaterno:string, nombreVisible:string, telefono?:string}} datos
@@ -143,6 +216,8 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     const planes = await planesActivos(memberId);
     if (!planes.size) throw falla('SIN_PLAN', 'Para registrar tu empresa necesitas un plan vigente de esta aplicación.');
     if ((await eosComoTitular(memberId)).length) throw falla('DATOS', 'Tu cuenta ya tiene una empresa registrada en esta aplicación.');
+    const previa = await eoReactivable(memberId);
+    if (previa) return { ...(await reactivarEO(previa)), nivel: nivelDe(planes), reactivada: true };
 
     const d = datos || {};
     const nombre = texto(d.nombre).slice(0, 80);
@@ -232,6 +307,6 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
 
   return {
     APP, idsPlanes, planesActivos, nivelDe, nivelDeMiembro, esComercial, esAsistencia,
-    vigenciaEO, nivelEO, eosComoTitular, registrarEO
+    vigenciaEO, nivelEO, eosComoTitular, registrarEO, eoReactivable, eosVencidas, desactivarEO, finDeServicio
   };
 }

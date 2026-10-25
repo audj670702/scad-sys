@@ -37,8 +37,12 @@ export function fakeOrders(byMember = {}) {
   async function listarOrdenes(o) {
     calls.push(o);
     const out = [];
-    for (const m of o.buyerIds) for (const planId of byMember[m] || []) {
-      if (o.planIds.includes(planId)) out.push({ planId, status: 'ACTIVE', buyer: { memberId: m } });
+    // Cada entrada: 'planId' (orden activa) u { planId, status, endDate }.
+    for (const m of o.buyerIds) for (const e of byMember[m] || []) {
+      const ord = typeof e === 'string' ? { planId: e, status: 'ACTIVE' } : { ...e };
+      if (!o.planIds.includes(ord.planId)) continue;
+      if (o.orderStatuses && !o.orderStatuses.includes(ord.status)) continue;
+      out.push({ ...ord, buyer: { memberId: m } });
     }
     return { orders: out };
   }

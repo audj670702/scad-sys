@@ -79,3 +79,50 @@ test('nivel de la EO: cortesía usa el nivel de cortesía; comercial el plan del
   ord.set('m1', ['p-pro']);
   assert.equal(await C.nivelEO(eo), 'PRO');
 });
+
+const DIA = 24 * 3600000;
+
+test('EO vencidas: titular sin plan 30 días después del fin de su última orden', async () => {
+  const { C, ord, avanzar } = setup({ planes: { m1: ['p-basico'], m2: ['p-pro'] } });
+  const a = await C.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
+  await C.registrarEO({ memberId: 'm2', loginEmail: 'c@d.mx' }, { ...DATOS, nombre: 'Otra Sala' });
+  ord.set('m1', [{ planId: 'p-basico', status: 'CANCELED', endDate: '2026-10-25T18:00:00Z' }]);
+  avanzar(29 * DIA);
+  assert.deepEqual(await C.eosVencidas(30), [], 'aún dentro de los 30 días');
+  avanzar(1 * DIA);
+  const v = await C.eosVencidas(30);
+  assert.deepEqual(v.map(e => e._id), [a.eo._id], 'sólo la EO sin plan; la cortesía y la vigente no');
+});
+
+test('sin respuesta de Pricing no se declara vencida ninguna EO', async () => {
+  const data = fakeData({});
+  const ok = fakeOrders({ m1: ['p-basico'] });
+  const C1 = crearComercial({ cfg: CFG, data, listarOrdenes: ok.listarOrdenes, ahora: () => new Date('2026-10-25T18:00:00Z') });
+  await C1.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
+  const C2 = crearComercial({ cfg: CFG, data, listarOrdenes: async () => { throw new Error('caída'); }, ahora: () => new Date('2027-12-01T00:00:00Z') });
+  assert.deepEqual(await C2.eosVencidas(30), []);
+});
+
+test('desactivar EO: la EO y todos sus usuarios quedan inactivos, sin borrarse; al volver a comprar se reactiva la misma', async () => {
+  const { C, data, ord } = setup({ planes: { m1: ['p-estandar'] } });
+  const { eo, usr } = await C.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
+  await data.insert('SCaD_USR', { _id: 'jug', app: 'LOT', enteOperador: eo.codigoContexto, activo: true, roles: ['USU'] });
+  await C.desactivarEO(eo);
+  const e = await data.get('SCaD_EO', eo._id);
+  assert.equal(e.activo, false);
+  assert.equal(e.motivoBaja, 'PLAN_VENCIDO');
+  const usrs = [...data.tables.get('SCaD_USR')].filter(u => u.enteOperador === eo.codigoContexto);
+  assert.equal(usrs.length, 3);
+  assert.ok(usrs.every(u => u.activo === false));
+  assert.equal(await C.vigenciaEO(e), false);
+
+  ord.set('m1', ['p-pro']);
+  const r = await C.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
+  assert.equal(r.reactivada, true);
+  assert.equal(r.eo._id, eo._id, 'misma EO, mismo código');
+  assert.equal(r.usr._id, usr._id);
+  assert.equal(r.nivel, 'PRO');
+  assert.equal((await data.get('SCaD_EO', eo._id)).activo, true);
+  assert.equal((await data.get('SCaD_USR', 'jug')).activo, true, 'los jugadores dados de baja con la EO vuelven');
+  assert.equal(await C.vigenciaEO(r.eo, { forzar: true }), true);
+});
