@@ -1,7 +1,10 @@
 /* ==========================================================
    TIPO:      BACKEND (módulo compartido SYS)
    ARCHIVO:   sysComercialCore.js  →  en Wix: backend/sysComercialCore.js
-   VERSIÓN:   v1.2 · 2026-10-25
+   VERSIÓN:   v1.3 · 2026-10-25
+   CAMBIOS v1.3: límites de la EO según el nivel del plan (LIMITES_NIVEL de la
+              APP): se aplican al registrar o reactivar y se sincronizan en cada
+              verificación de Pricing (máx. cada 10 min) si el plan cambió.
    CAMBIOS v1.2: la cortesía es opcional. Sin NIVEL_CORTESIA en la
               configuración, una EO sin accesoPricing no opera en esa APP.
    CAMBIOS v1.1: EO vencidas (titular sin plan durante N días desde el fin de
@@ -67,7 +70,7 @@ export function falla(codigo, mensaje) {
 
 /**
  * @param {object} p
- * @param {any} p.cfg  { APP, PLANES:[{id,nivel}], NIVELES:['BASICO',…], NIVEL_CORTESIA, LIMITES_EO }
+ * @param {any} p.cfg  { APP, PLANES:[{id,nivel}], NIVELES:['BASICO',…], NIVEL_CORTESIA, LIMITES_EO, LIMITES_NIVEL:{NIVEL:{campo:valor}} }
  * @param {any} p.data  wix-data (query/insert/update/get)
  * @param {(o:any)=>Promise<any>} p.listarOrdenes  orders.managementListOrders con permisos elevados
  * @param {()=>Date} [p.ahora]
@@ -81,6 +84,16 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
   const nivelDePlan = Object.fromEntries(PLANES.map(p => [p.id, p.nivel]));
   const verificacionMs = (Number(cfg.VERIFICACION_MIN) || 10) * MINUTO;
   const cortesia = texto(cfg.NIVEL_CORTESIA); // '' = la APP no admite EO de cortesía
+
+  /** Límites de Panel SYS que corresponden a un nivel (base + APP + nivel). */
+  function limitesDe(nivel) { return { ...LIMITES_BASE, ...(cfg.LIMITES_EO || {}), ...((cfg.LIMITES_NIVEL || {})[nivel] || {}) }; }
+  /** Si la EO no tiene los límites de su nivel, los actualiza (sólo campos de LIMITES_NIVEL). */
+  async function sincronizarLimites(eo, nivel) {
+    const propios = (cfg.LIMITES_NIVEL || {})[nivel];
+    if (!eo || !propios) return eo;
+    if (Object.keys(propios).every(k => eo[k] === propios[k])) return eo;
+    return data.update(COL.eo, { ...eo, ...propios, fechaActualizacion: ahora() }, OPT).catch(err => { console.error('[sysComercial] límites', err); return eo; });
+  }
 
   /** Planes de esta APP con orden ACTIVE para el miembro. */
   async function planesActivos(memberId) {
@@ -119,7 +132,9 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     if (!t || t.activo === false || !t.memberId) return false;
     const ultima = t.ultimaVerificacionAcceso ? new Date(t.ultimaVerificacionAcceso).getTime() : 0;
     if (!forzar && ultima && ahora().getTime() - ultima < verificacionMs) return t.activoPricing === true;
-    const vigente = (await planesActivos(t.memberId)).size > 0;
+    const planes = await planesActivos(t.memberId);
+    const vigente = planes.size > 0;
+    if (vigente) await sincronizarLimites(eo, nivelDe(planes));
     await data.update(COL.usr, { ...t, activoPricing: vigente, ultimaVerificacionAcceso: ahora() }, OPT).catch(() => null);
     return vigente;
   }
@@ -202,7 +217,7 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
         ...(u._id === previa.usr._id ? { activoPricing: true, ultimaVerificacionAcceso: fecha } : {}) }, OPT);
       if (u._id === previa.usr._id) titular = act;
     }
-    const eo = await data.update(COL.eo, { ...previa.eo, activo: true, fechaBaja: null, motivoBaja: '', fechaActualizacion: fecha }, OPT);
+    const eo = await data.update(COL.eo, { ...previa.eo, ...((cfg.LIMITES_NIVEL || {})[previa.nivel] || {}), activo: true, fechaBaja: null, motivoBaja: '', fechaActualizacion: fecha }, OPT);
     return { eo, usr: titular || previa.usr };
   }
 
@@ -221,7 +236,7 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     if (!planes.size) throw falla('SIN_PLAN', 'Para registrar tu empresa necesitas un plan vigente de esta aplicación.');
     if ((await eosComoTitular(memberId)).length) throw falla('DATOS', 'Tu cuenta ya tiene una empresa registrada en esta aplicación.');
     const previa = await eoReactivable(memberId);
-    if (previa) return { ...(await reactivarEO(previa)), nivel: nivelDe(planes), reactivada: true };
+    if (previa) return { ...(await reactivarEO({ ...previa, nivel: nivelDe(planes) })), nivel: nivelDe(planes), reactivada: true };
 
     const d = /** @type {any} */ (datos || {});
     const nombre = texto(d.nombre).slice(0, 80);
@@ -267,7 +282,7 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
       nombre, nombreVisible: nombre, activo: true, localizable: false,
       modoAcceso: 'CONTROLADO', accesoPricing: true, pricingPlanIds: [...idsPlanes],
       accesoCodigo: false, accesoDirecto: true, codigoAcceso: '',
-      ...LIMITES_BASE, ...(cfg.LIMITES_EO || {}),
+      ...limitesDe(nivelDe(planes)),
       carpetaAvataresId: '', carpetaEvidenciasId: '',
       admPrincipal: usr._id, admSys, fechaAlta: fecha, fechaBaja: null, fechaActualizacion: fecha
     }, OPT);
@@ -311,6 +326,6 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
 
   return {
     APP, idsPlanes, planesActivos, nivelDe, nivelDeMiembro, esComercial, esAsistencia,
-    vigenciaEO, nivelEO, eosComoTitular, registrarEO, eoReactivable, eosVencidas, desactivarEO, finDeServicio
+    vigenciaEO, nivelEO, eosComoTitular, registrarEO, limitesDe, sincronizarLimites, eoReactivable, eosVencidas, desactivarEO, finDeServicio
   };
 }

@@ -133,3 +133,16 @@ test('sin NIVEL_CORTESIA: una EO sin accesoPricing no opera ni tiene nivel', asy
   assert.equal(await C.vigenciaEO({ _id: 'demo', activo: true }), false);
   assert.equal(await C.nivelEO({ _id: 'demo', activo: true }), '');
 });
+
+test('límites por nivel: se aplican al registrar y se sincronizan al cambiar de plan', async () => {
+  const LIM = { BASICO: { limiteUsuarios: 20, limiteDocumentos: 0 }, PRO: { limiteUsuarios: 100, limiteDocumentos: 999 } };
+  const data = fakeData({}); const ord = fakeOrders({ m1: ['p-basico'] });
+  let t = Date.parse('2026-10-25T18:00:00Z');
+  const C = crearComercial({ cfg: { ...CFG, LIMITES_NIVEL: LIM }, data, listarOrdenes: ord.listarOrdenes, ahora: () => new Date(t) });
+  const { eo } = await C.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
+  assert.equal(eo.limiteUsuarios, 20); assert.equal(eo.limiteDocumentos, 0); assert.equal(eo.limiteRoles, 2);
+  ord.set('m1', ['p-pro']); t += 10 * 60000 + 1;
+  assert.equal(await C.vigenciaEO(eo), true);
+  const e = await data.get('SCaD_EO', eo._id);
+  assert.equal(e.limiteUsuarios, 100); assert.equal(e.limiteDocumentos, 999);
+});

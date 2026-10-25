@@ -7,7 +7,7 @@ Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada arch
 
 | Archivo | Destino en Wix |
 |---|---|
-| `backend/sysComercialCore.js` v1.2 | `backend/sysComercialCore.js` |
+| `backend/sysComercialCore.js` v1.3 | `backend/sysComercialCore.js` |
 | `backend/sysComercial.js` v1.0 | `backend/sysComercial.js` |
 
 Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción.
@@ -27,7 +27,9 @@ Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción
   - `desactivarEO(eo)` desactiva la EO (`activo: false`, `fechaBaja`, `motivoBaja: 'PLAN_VENCIDO'`) y todos sus `SCaD_USR`. No borra nada en SYS; cada APP borra antes sus propios datos.
   - Si el titular vuelve a comprar, `registrarEO` reactiva esa misma EO (mismo código) y los usuarios que se desactivaron con ella.
 
-Cada APP declara su configuración: `APP`, `PLANES` (id y nivel), `NIVELES`, `NIVEL_CORTESIA` (opcional) y, si hace falta, `LIMITES_EO`.
+- **Límites por plan (v1.3):** la APP declara en `LIMITES_NIVEL` los campos de Panel SYS de cada nivel (por ejemplo `limiteUsuarios`, `limiteDocumentos`). Se aplican al registrar o reactivar la EO y, si el titular cambia de plan, se actualizan en la siguiente verificación con Pricing.
+
+Cada APP declara su configuración: `APP`, `PLANES` (id y nivel), `NIVELES`, `NIVEL_CORTESIA` (opcional), `LIMITES_NIVEL` y, si hace falta, `LIMITES_EO`.
 
 ```js
 import { comercial } from 'backend/sysComercial';
