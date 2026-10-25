@@ -220,7 +220,7 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     const previa = await eoReactivable(memberId);
     if (previa) return { ...(await reactivarEO(previa)), nivel: nivelDe(planes), reactivada: true };
 
-    const d = datos || {};
+    const d = /** @type {any} */ (datos || {});
     const nombre = texto(d.nombre).slice(0, 80);
     const persona = {
       nombre: texto(d.nombrePersona).slice(0, 60),
