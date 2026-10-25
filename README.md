@@ -3,11 +3,21 @@ SYS · Capa común de la plataforma SCaD (uso interno)
 
 Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada archivo indica su destino en Wix.
 
+## Backend global SYS
+
+| Archivo | Destino en Wix |
+|---|---|
+| `backend/sys.web.js` v0.11.18 | `backend/sys.web.js` |
+
+EO, USR, política de acceso, códigos individuales, prealta y gestión de usuarios del Panel ADM-EO, para todas las APPs (NEXUS, GESTIÓN, LOT…). Cada APP llama las mismas funciones con su `app`.
+
+- **Cupo de usuarios:** sólo cuentan los USR activos. Asistencia SYS (`admSys`) no cuenta, salvo que sea también el ADM Principal (v0.11.18).
+
 ## Módulo comercial (Wix Pricing Plans)
 
 | Archivo | Destino en Wix |
 |---|---|
-| `backend/sysComercialCore.js` v1.3 | `backend/sysComercialCore.js` |
+| `backend/sysComercialCore.js` v1.4 | `backend/sysComercialCore.js` |
 | `backend/sysComercial.js` v1.0 | `backend/sysComercial.js` |
 
 Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción.
@@ -16,11 +26,12 @@ Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción
 - **Registro de EO por autoservicio:** cuando el miembro tiene un plan vigente y aún no es titular de una EO de la APP. Crea en este orden:
   1. el `SCaD_USR` titular (roles USU y ADM);
   2. la cuenta silenciosa **Asistencia SYS** como `admSys`;
-  3. la `SCaD_EO` con `codigoEO` consecutivo, `codigoContexto` `EO###-APP-CORTO`, `accesoPricing: true`, los IDs de plan y los límites mínimos de Panel SYS.
+  3. la `SCaD_EO` con `codigoEO` consecutivo, `codigoContexto` `EO###-APP-CORTO`, la política de acceso de USR (controlado por código y registro directo) y los límites del plan.
 - **Vigencia:**
   - Una EO comercial opera mientras su titular tenga un plan vigente.
   - Pricing se consulta como máximo cada 10 minutos y el resultado se guarda en el `SCaD_USR` del titular (`activoPricing`, `ultimaVerificacionAcceso`), los mismos campos que usa REDES.
-  - Una EO sin `accesoPricing` (cortesía) solo opera si la APP declara `NIVEL_CORTESIA`, y lo hace con ese nivel. Sin `NIVEL_CORTESIA`, toda EO de la APP necesita un plan vigente. LOT no admite cortesía.
+  - Toda EO de la APP necesita que su titular tenga un plan vigente. No hay EO de cortesía.
+- **Quién paga (v1.4):** la EO, a través de su titular (admPrincipal, quien compró el plan). Los USR nunca pagan. `SCaD_EO.accesoPricing` y `pricingPlanIds` son la política de acceso de USR de SYS y este módulo no los usa; el registro deja esa política en acceso controlado por código y registro directo (prealta).
 
 - **Plan vencido (v1.1):**
   - `eosVencidas(dias)` devuelve las EO comerciales activas cuyo titular no tiene plan vigente y cuya última orden terminó hace `dias` o más. Si Pricing no responde, no se declara vencida ninguna.
@@ -29,7 +40,7 @@ Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción
 
 - **Límites por plan (v1.3):** la APP declara en `LIMITES_NIVEL` los campos de Panel SYS de cada nivel (por ejemplo `limiteUsuarios`, `limiteDocumentos`). Se aplican al registrar o reactivar la EO y, si el titular cambia de plan, se actualizan en la siguiente verificación con Pricing.
 
-Cada APP declara su configuración: `APP`, `PLANES` (id y nivel), `NIVELES`, `NIVEL_CORTESIA` (opcional), `LIMITES_NIVEL` y, si hace falta, `LIMITES_EO`.
+Cada APP declara su configuración: `APP`, `PLANES` (id y nivel), `NIVELES`, `LIMITES_NIVEL` y, si hace falta, `LIMITES_EO`.
 
 ```js
 import { comercial } from 'backend/sysComercial';

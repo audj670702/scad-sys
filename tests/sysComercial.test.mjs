@@ -6,8 +6,7 @@ import { fakeData, fakeOrders } from './fake-data.mjs';
 const CFG = {
   APP: 'LOT',
   PLANES: [{ id: 'p-basico', nivel: 'BASICO' }, { id: 'p-estandar', nivel: 'ESTANDAR' }, { id: 'p-pro', nivel: 'PRO' }],
-  NIVELES: ['BASICO', 'ESTANDAR', 'PRO'],
-  NIVEL_CORTESIA: 'PRO'
+  NIVELES: ['BASICO', 'ESTANDAR', 'PRO']
 };
 const DATOS = { nombre: 'Salón Fiesta', nombrePersona: 'Ana', apellidoPaterno: 'Ruiz', apellidoMaterno: 'Paz', nombreVisible: 'Ana Ruiz', telefono: '442 123 4567' };
 
@@ -31,8 +30,9 @@ test('registro por autoservicio: USR titular, Asistencia SYS como admSys y EO co
   assert.equal(r.nivel, 'ESTANDAR');
   assert.equal(r.eo.codigoEO, 'EO008');
   assert.equal(r.eo.codigoContexto, 'EO008-LOT-SALONFIEST');
-  assert.equal(r.eo.accesoPricing, true);
-  assert.deepEqual(r.eo.pricingPlanIds, ['p-basico', 'p-estandar', 'p-pro']);
+  assert.equal(r.eo.accesoPricing, false, 'los USR no pagan: política de SYS sin Pricing');
+  assert.deepEqual(r.eo.pricingPlanIds, []);
+  assert.equal(r.eo.modoAcceso, 'CONTROLADO'); assert.equal(r.eo.accesoCodigo, true); assert.equal(r.eo.accesoDirecto, true);
   assert.equal(r.eo.admPrincipal, r.usr._id);
   assert.equal(r.usr.codigoUSR, 'USR0042');
   assert.deepEqual(r.usr.roles, ['USU', 'ADM']);
@@ -57,9 +57,9 @@ test('datos incompletos', async () => {
   await assert.rejects(C.registrarEO({ memberId: 'm1' }, { ...DATOS, nombre: 'X' }), /nombre de la empresa/);
 });
 
-test('vigencia: cortesía siempre vigente; comercial según el plan del titular, con caché de 10 min', async () => {
+test('vigencia: según el plan del titular, con caché de 10 min; una EO sin titular no opera', async () => {
   const { C, ord, avanzar } = setup({ planes: { m1: ['p-pro'] } });
-  assert.equal(await C.vigenciaEO({ _id: 'cortesia', activo: true }), true);
+  assert.equal(await C.vigenciaEO({ _id: 'sin-titular', activo: true }), false);
   const { eo } = await C.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
   assert.equal(await C.vigenciaEO(eo), true);
   ord.set('m1', []); // el plan se canceló
@@ -71,9 +71,9 @@ test('vigencia: cortesía siempre vigente; comercial según el plan del titular,
   assert.equal(await C.vigenciaEO({ ...eo, activo: false }), false);
 });
 
-test('nivel de la EO: cortesía usa el nivel de cortesía; comercial el plan del titular', async () => {
+test('nivel de la EO: el plan del titular', async () => {
   const { C, ord } = setup({ planes: { m1: ['p-basico'] } });
-  assert.equal(await C.nivelEO({ _id: 'x' }), 'PRO');
+  assert.equal(await C.nivelEO({ _id: 'x' }), '');
   const { eo } = await C.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
   assert.equal(await C.nivelEO(eo), 'BASICO');
   ord.set('m1', ['p-pro']);
@@ -127,11 +127,13 @@ test('desactivar EO: la EO y todos sus usuarios quedan inactivos, sin borrarse; 
   assert.equal(await C.vigenciaEO(r.eo, { forzar: true }), true);
 });
 
-test('sin NIVEL_CORTESIA: una EO sin accesoPricing no opera ni tiene nivel', async () => {
-  const { NIVEL_CORTESIA, ...SIN } = CFG;
-  const C = crearComercial({ cfg: SIN, data: fakeData({}), listarOrdenes: fakeOrders({}).listarOrdenes });
-  assert.equal(await C.vigenciaEO({ _id: 'demo', activo: true }), false);
-  assert.equal(await C.nivelEO({ _id: 'demo', activo: true }), '');
+test('la política de acceso de USR (accesoPricing) no afecta la vigencia de la EO', async () => {
+  const { C, data } = setup({ planes: { m1: ['p-basico'] } });
+  const { eo } = await C.registrarEO({ memberId: 'm1', loginEmail: 'a@b.mx' }, DATOS);
+  const conPricing = await data.update('SCaD_EO', { ...eo, accesoPricing: true, modoAcceso: 'CONTROLADO' });
+  assert.equal(await C.vigenciaEO(conPricing, { forzar: true }), true);
+  const sinCodigo = await data.update('SCaD_EO', { ...eo, accesoPricing: false, accesoCodigo: false, modoAcceso: 'SIN_CONFIGURAR' });
+  assert.equal(await C.vigenciaEO(sinCodigo, { forzar: true }), true);
 });
 
 test('límites por nivel: se aplican al registrar y se sincronizan al cambiar de plan', async () => {

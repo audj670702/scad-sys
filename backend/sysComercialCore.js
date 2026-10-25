@@ -1,7 +1,12 @@
 /* ==========================================================
    TIPO:      BACKEND (módulo compartido SYS)
    ARCHIVO:   sysComercialCore.js  →  en Wix: backend/sysComercialCore.js
-   VERSIÓN:   v1.3 · 2026-10-25
+   VERSIÓN:   v1.4 · 2026-10-25
+   CAMBIOS v1.4: la EO se paga por su titular (admPrincipal): toda EO de la
+              APP opera si su titular tiene un plan vigente; ya no hay cortesía
+              ni se usa SCaD_EO.accesoPricing, que en SYS es la política de
+              acceso de los USR. El registro deja la política de SYS para USR
+              (acceso controlado por código y registro directo, sin Pricing).
    CAMBIOS v1.3: límites de la EO según el nivel del plan (LIMITES_NIVEL de la
               APP): se aplican al registrar o reactivar y se sincronizan en cada
               verificación de Pricing (máx. cada 10 min) si el plan cambió.
@@ -21,8 +26,9 @@
               · Vigencia de una EO comercial: plan del titular, con caché de
                 10 min en su SCaD_USR (activoPricing, ultimaVerificacionAcceso),
                 los mismos campos que ya usa REDES.
-   REGLAS:    · EO comercial: accesoPricing === true. EO sin accesoPricing:
-                opera sólo si la APP declara NIVEL_CORTESIA (con ese nivel).
+   REGLAS:    · La EO la paga su titular (admPrincipal, quien compró el plan).
+                Los USR nunca pagan: SCaD_EO.accesoPricing / pricingPlanIds
+                son de la política de acceso de USR de SYS y aquí no se usan.
               · Nunca confía en datos del navegador: la identidad (memberId,
                 loginEmail) la arma el llamador desde la sesión o el token SYS.
    SIN WIX:   este archivo no importa nada de Wix; recibe `data` (wix-data) y
@@ -70,7 +76,7 @@ export function falla(codigo, mensaje) {
 
 /**
  * @param {object} p
- * @param {any} p.cfg  { APP, PLANES:[{id,nivel}], NIVELES:['BASICO',…], NIVEL_CORTESIA, LIMITES_EO, LIMITES_NIVEL:{NIVEL:{campo:valor}} }
+ * @param {any} p.cfg  { APP, PLANES:[{id,nivel}], NIVELES:['BASICO',…], LIMITES_EO, LIMITES_NIVEL:{NIVEL:{campo:valor}} }
  * @param {any} p.data  wix-data (query/insert/update/get)
  * @param {(o:any)=>Promise<any>} p.listarOrdenes  orders.managementListOrders con permisos elevados
  * @param {()=>Date} [p.ahora]
@@ -83,7 +89,6 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
   const idsPlanes = PLANES.map(p => p.id);
   const nivelDePlan = Object.fromEntries(PLANES.map(p => [p.id, p.nivel]));
   const verificacionMs = (Number(cfg.VERIFICACION_MIN) || 10) * MINUTO;
-  const cortesia = texto(cfg.NIVEL_CORTESIA); // '' = la APP no admite EO de cortesía
 
   /** Límites de Panel SYS que corresponden a un nivel (base + APP + nivel). */
   function limitesDe(nivel) { return { ...LIMITES_BASE, ...(cfg.LIMITES_EO || {}), ...((cfg.LIMITES_NIVEL || {})[nivel] || {}) }; }
@@ -112,7 +117,8 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
 
   async function nivelDeMiembro(memberId) { return nivelDe(await planesActivos(memberId)); }
 
-  function esComercial(eo) { return !!eo && eo.accesoPricing === true; }
+  /** Toda EO de la APP se paga con el plan de su titular. */
+  function esComercial(eo) { return !!eo; }
   function esAsistencia(eo, usr) { return !!eo && !!usr && idDe(eo.admSys) === usr._id && idDe(eo.admPrincipal) !== usr._id; }
 
   async function titularDe(eo) {
@@ -121,13 +127,12 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
   }
 
   /**
-   * ¿La EO puede operar? Sin accesoPricing: sólo si la APP admite cortesía. Comercial: el titular debe tener
+   * ¿La EO puede operar? El titular (admPrincipal) debe tener
    * un plan de la APP vigente. Se consulta Pricing como máximo cada 10 min;
    * entre consultas vale lo guardado en el SCaD_USR del titular.
    */
   async function vigenciaEO(eo, { forzar = false } = {}) {
     if (!eo || eo.activo === false) return false;
-    if (!esComercial(eo)) return !!cortesia;
     const t = await titularDe(eo);
     if (!t || t.activo === false || !t.memberId) return false;
     const ultima = t.ultimaVerificacionAcceso ? new Date(t.ultimaVerificacionAcceso).getTime() : 0;
@@ -141,7 +146,6 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
 
   /** Nivel con el que opera la EO: el plan vigente del titular, o el de cortesía ('' si no hay). */
   async function nivelEO(eo) {
-    if (!esComercial(eo)) return cortesia;
     const t = await titularDe(eo);
     return t && t.activo !== false && t.memberId ? nivelDeMiembro(t.memberId) : '';
   }
@@ -176,7 +180,7 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
   /** EO comerciales activas cuyo titular lleva `dias` o más sin plan vigente. */
   async function eosVencidas(dias = 30) {
     const limite = ahora().getTime() - dias * DIA;
-    const eos = await todos(data.query(COL.eo).eq('app', APP).eq('accesoPricing', true).eq('activo', true));
+    const eos = await todos(data.query(COL.eo).eq('app', APP).eq('activo', true));
     const out = [];
     for (const eo of eos) {
       const t = await titularDe(eo);
@@ -280,8 +284,9 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     const eo = await data.insert(COL.eo, {
       app: APP, codigoEO, codigoCliente: corto, codigoContexto: contextoEO,
       nombre, nombreVisible: nombre, activo: true, localizable: false,
-      modoAcceso: 'CONTROLADO', accesoPricing: true, pricingPlanIds: [...idsPlanes],
-      accesoCodigo: false, accesoDirecto: true, codigoAcceso: '',
+      // Política de acceso de USR (SYS): controlado por código y registro directo; los USR no pagan.
+      modoAcceso: 'CONTROLADO', accesoPricing: false, pricingPlanIds: [],
+      accesoCodigo: true, accesoDirecto: true, codigoAcceso: '',
       ...limitesDe(nivelDe(planes)),
       carpetaAvataresId: '', carpetaEvidenciasId: '',
       admPrincipal: usr._id, admSys, fechaAlta: fecha, fechaBaja: null, fechaActualizacion: fecha
