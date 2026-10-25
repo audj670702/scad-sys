@@ -298,7 +298,7 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
   }
 
   async function codigoClienteLibre(base) {
-    let c = texto(base).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    let c = texto(base).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     if (c.length < 2) c = 'EMP';
     const usados = new Set((await data.query(COL.eo).eq('app', APP).limit(LIMITE).find(OPT)).items.map(e => texto(e.codigoCliente)));
     if (!usados.has(c)) return c;
