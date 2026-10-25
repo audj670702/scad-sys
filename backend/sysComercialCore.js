@@ -162,7 +162,8 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     const out = [];
     for (const eo of eos) {
       const t = await titularDe(eo);
-      const fin = t && t.memberId ? await finDeServicio(t.memberId, eo) : new Date(eo.fechaAlta || 0);
+      if (!t || !t.memberId) continue; // sin titular identificable no se decide nada
+      const fin = await finDeServicio(t.memberId, eo);
       if (fin && fin.getTime() <= limite) out.push(eo);
     }
     return out;
