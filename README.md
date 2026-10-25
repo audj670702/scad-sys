@@ -7,7 +7,7 @@ Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada arch
 
 | Archivo | Destino en Wix |
 |---|---|
-| `backend/sysComercialCore.js` v1.1 | `backend/sysComercialCore.js` |
+| `backend/sysComercialCore.js` v1.2 | `backend/sysComercialCore.js` |
 | `backend/sysComercial.js` v1.0 | `backend/sysComercial.js` |
 
 Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción.
@@ -20,14 +20,14 @@ Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción
 - **Vigencia:**
   - Una EO comercial opera mientras su titular tenga un plan vigente.
   - Pricing se consulta como máximo cada 10 minutos y el resultado se guarda en el `SCaD_USR` del titular (`activoPricing`, `ultimaVerificacionAcceso`), los mismos campos que usa REDES.
-  - Las EO de cortesía, sin `accesoPricing`, siempre operan, con el nivel de cortesía de la APP.
+  - Una EO sin `accesoPricing` (cortesía) solo opera si la APP declara `NIVEL_CORTESIA`, y lo hace con ese nivel. Sin `NIVEL_CORTESIA`, toda EO de la APP necesita un plan vigente. LOT no admite cortesía.
 
 - **Plan vencido (v1.1):**
   - `eosVencidas(dias)` devuelve las EO comerciales activas cuyo titular no tiene plan vigente y cuya última orden terminó hace `dias` o más. Si Pricing no responde, no se declara vencida ninguna.
   - `desactivarEO(eo)` desactiva la EO (`activo: false`, `fechaBaja`, `motivoBaja: 'PLAN_VENCIDO'`) y todos sus `SCaD_USR`. No borra nada en SYS; cada APP borra antes sus propios datos.
   - Si el titular vuelve a comprar, `registrarEO` reactiva esa misma EO (mismo código) y los usuarios que se desactivaron con ella.
 
-Cada APP declara su configuración: `APP`, `PLANES` (id y nivel), `NIVELES`, `NIVEL_CORTESIA` y, si hace falta, `LIMITES_EO`.
+Cada APP declara su configuración: `APP`, `PLANES` (id y nivel), `NIVELES`, `NIVEL_CORTESIA` (opcional) y, si hace falta, `LIMITES_EO`.
 
 ```js
 import { comercial } from 'backend/sysComercial';

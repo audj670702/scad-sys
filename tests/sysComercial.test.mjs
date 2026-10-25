@@ -126,3 +126,10 @@ test('desactivar EO: la EO y todos sus usuarios quedan inactivos, sin borrarse; 
   assert.equal((await data.get('SCaD_USR', 'jug')).activo, true, 'los jugadores dados de baja con la EO vuelven');
   assert.equal(await C.vigenciaEO(r.eo, { forzar: true }), true);
 });
+
+test('sin NIVEL_CORTESIA: una EO sin accesoPricing no opera ni tiene nivel', async () => {
+  const { NIVEL_CORTESIA, ...SIN } = CFG;
+  const C = crearComercial({ cfg: SIN, data: fakeData({}), listarOrdenes: fakeOrders({}).listarOrdenes });
+  assert.equal(await C.vigenciaEO({ _id: 'demo', activo: true }), false);
+  assert.equal(await C.nivelEO({ _id: 'demo', activo: true }), '');
+});

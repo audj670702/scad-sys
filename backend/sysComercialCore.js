@@ -1,7 +1,9 @@
 /* ==========================================================
    TIPO:      BACKEND (módulo compartido SYS)
    ARCHIVO:   sysComercialCore.js  →  en Wix: backend/sysComercialCore.js
-   VERSIÓN:   v1.1 · 2026-10-25
+   VERSIÓN:   v1.2 · 2026-10-25
+   CAMBIOS v1.2: la cortesía es opcional. Sin NIVEL_CORTESIA en la
+              configuración, una EO sin accesoPricing no opera en esa APP.
    CAMBIOS v1.1: EO vencidas (titular sin plan durante N días desde el fin de
               su última orden), desactivación de la EO y sus usuarios
               (motivoBaja PLAN_VENCIDO) y reactivación de esa misma EO si el
@@ -16,8 +18,8 @@
               · Vigencia de una EO comercial: plan del titular, con caché de
                 10 min en su SCaD_USR (activoPricing, ultimaVerificacionAcceso),
                 los mismos campos que ya usa REDES.
-   REGLAS:    · EO comercial: accesoPricing === true. EO de cortesía (sin
-                accesoPricing): siempre vigente, nivel de cortesía de la APP.
+   REGLAS:    · EO comercial: accesoPricing === true. EO sin accesoPricing:
+                opera sólo si la APP declara NIVEL_CORTESIA (con ese nivel).
               · Nunca confía en datos del navegador: la identidad (memberId,
                 loginEmail) la arma el llamador desde la sesión o el token SYS.
    SIN WIX:   este archivo no importa nada de Wix; recibe `data` (wix-data) y
@@ -78,6 +80,7 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
   const idsPlanes = PLANES.map(p => p.id);
   const nivelDePlan = Object.fromEntries(PLANES.map(p => [p.id, p.nivel]));
   const verificacionMs = (Number(cfg.VERIFICACION_MIN) || 10) * MINUTO;
+  const cortesia = texto(cfg.NIVEL_CORTESIA); // '' = la APP no admite EO de cortesía
 
   /** Planes de esta APP con orden ACTIVE para el miembro. */
   async function planesActivos(memberId) {
@@ -105,13 +108,13 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
   }
 
   /**
-   * ¿La EO puede operar? Cortesía: siempre. Comercial: el titular debe tener
+   * ¿La EO puede operar? Sin accesoPricing: sólo si la APP admite cortesía. Comercial: el titular debe tener
    * un plan de la APP vigente. Se consulta Pricing como máximo cada 10 min;
    * entre consultas vale lo guardado en el SCaD_USR del titular.
    */
   async function vigenciaEO(eo, { forzar = false } = {}) {
     if (!eo || eo.activo === false) return false;
-    if (!esComercial(eo)) return true;
+    if (!esComercial(eo)) return !!cortesia;
     const t = await titularDe(eo);
     if (!t || t.activo === false || !t.memberId) return false;
     const ultima = t.ultimaVerificacionAcceso ? new Date(t.ultimaVerificacionAcceso).getTime() : 0;
@@ -121,9 +124,9 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
     return vigente;
   }
 
-  /** Nivel con el que opera la EO: el plan vigente del titular, o el de cortesía. */
+  /** Nivel con el que opera la EO: el plan vigente del titular, o el de cortesía ('' si no hay). */
   async function nivelEO(eo) {
-    if (!esComercial(eo)) return texto(cfg.NIVEL_CORTESIA) || NIVELES[NIVELES.length - 1];
+    if (!esComercial(eo)) return cortesia;
     const t = await titularDe(eo);
     return t && t.activo !== false && t.memberId ? nivelDeMiembro(t.memberId) : '';
   }
