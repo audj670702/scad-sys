@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCaD · Gestión de usuarios</title>
+<style>
+:root{
+  --bg:#f2f6ff;--surface:#fff;--text:#132b4d;--muted:#657a9b;--line:#d5e0f1;
+  --primary:#123f6d;--primary2:#1769aa;--blue:#1674d1;--blueSoft:#dbeafe;
+  --green:#1f7a52;--red:#e52d3d;--navy:#123f6d;
+  --shadow:0 5px 18px rgba(18,63,109,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{width:min(100%,1100px);margin:auto;padding:8px}
+.topbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;box-shadow:var(--shadow)}
+
+
+.module-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#dbeafe;font-size:22px;flex:0 0 38px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-width:0}
+.title{min-width:0}
+.title h1{font-size:17px;margin:0;color:var(--primary)}
+.title p{font-size:10px;color:var(--muted);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.version{font-size:9px;color:#8fa0b8;padding-top:0;white-space:nowrap}
+.search{margin:0;display:flex;align-items:center;gap:8px}
+.search input{flex:1;min-width:0}
+.labels-trigger{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;white-space:nowrap;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--primary2);font-size:10px;font-weight:800;padding:0 8px}
+.labels-trigger:hover,.labels-trigger:focus-visible{border-color:var(--line);background:#fff}
+.labels-trigger .gear{font-family:Arial,"Segoe UI Symbol",sans-serif;font-size:17px;font-weight:400;line-height:1}
+.user-list-card{border:1px solid var(--line);border-radius:11px;background:#fff;overflow:hidden;box-shadow:var(--shadow);margin-top:8px}
+.user-list-card .summary{padding:9px 11px;margin:0;background:#f8fbff;border-bottom:1px solid var(--line)}
+.user-list-card .list{padding:7px;background:#f7faff}
+.user-list-card .row:not(.head){box-shadow:none}
+.search input{width:100%;height:36px;border:1px solid var(--line);border-radius:9px;padding:0 11px;background:#fff;color:var(--text);outline:none}.search input:focus{border-color:#9bbce1;box-shadow:0 0 0 2px rgba(22,116,209,.08)}
+.summary{font-size:10px;color:var(--muted);margin:0 1px 6px}
+.summary.warning{color:var(--amber)}
+.summary.blocked{color:var(--red);font-weight:800}
+.list{display:grid;gap:5px}
+.row{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 9px;display:grid;grid-template-columns:minmax(270px,1fr) 150px 72px 72px 72px 70px;gap:7px;align-items:center}
+.head{background:linear-gradient(90deg,var(--primary),var(--primary2));border:0;border-radius:0;box-shadow:none;padding:9px 11px;font-size:10px;font-weight:800;color:#fff;text-transform:none}
+.head>div:nth-child(2),.head>div:nth-child(3),.head>div:nth-child(4),.head>div:nth-child(5){text-align:center}
+.sort{appearance:none;border:0;background:transparent;padding:0;color:inherit;font:inherit;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sort:hover,.sort:focus-visible{color:#e2f1ff}
+.sort::after{content:'';display:inline-block;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);opacity:.8;margin-top:-3px}
+.sort.active.asc::after{transform:rotate(225deg);margin-top:3px;opacity:1}
+.sort.active.desc::after{transform:rotate(45deg);opacity:1}
+.role-badges{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+.role-badge{display:inline-flex;align-items:center;justify-content:center;min-width:27px;padding:3px 5px;border-radius:5px;background:#eef4f9;color:var(--primary);font-size:8px;font-weight:900}
+.role-badge.adm{background:#fff0f1;color:var(--red)}
+.person{min-width:0;display:flex;align-items:center;gap:9px}
+.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;background:#e8edf3}
+.avatar-fallback{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e8edf3;color:var(--primary);font-size:11px;font-weight:900}
+.person-copy{min-width:0;flex:1}
+.usr-code{display:inline-block;font-size:8px;font-weight:900;color:var(--primary);background:#eef4f9;border-radius:5px;padding:2px 5px;margin-top:3px}
+.name{font-size:12px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.email{font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.state{display:flex;justify-content:center}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:42px;border-radius:6px;padding:3px 6px;font-size:9px;font-weight:900}
+.on{background:#e8f5ee;color:var(--green)}
+.off{background:#f0f2f5;color:#66717e}
+.btn{border:1px solid var(--line);background:#fff;color:var(--primary);border-radius:7px;min-height:30px;padding:0 9px;font-size:10px;font-weight:850}.btn:hover{border-color:#9bbce1;background:#f7faff}
+.empty,.loading{text-align:center;color:var(--muted);font-size:12px;padding:24px 8px}
+.modal{display:none;position:fixed;inset:0;background:rgba(14,28,43,.42);z-index:50;padding:12px;align-items:flex-start;justify-content:center;overflow:auto}
+.modal.on{display:flex}
+.dialog{width:min(100%,480px);background:#fff;border-radius:13px;box-shadow:0 16px 50px rgba(0,0,0,.2);margin-top:5vh;overflow:hidden}
+.dialog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.dialog-title{min-width:0}
+.dialog-title h2{font-size:15px;margin:0;color:var(--primary)}
+.dialog-title p{font-size:10px;color:var(--muted);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.close{border:0;background:transparent;color:var(--muted);font-size:21px;line-height:1;padding:0}
+.body{padding:12px}
+.identity{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.data{border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-width:0}
+.data label{display:block;font-size:8px;font-weight:850;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
+.data div{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diagnostic{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.diag{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.diag b{display:block;font-size:15px;color:var(--primary)}
+.diag span{display:block;font-size:8px;color:var(--muted);margin-top:1px}
+.control{border-top:1px solid var(--line);padding-top:10px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch-copy b{display:block;font-size:12px}
+.switch-copy span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+.switch{position:relative;width:42px;height:24px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#cfd6de;border-radius:20px;transition:.18s}
+.slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+.slider{background:var(--green)}
+.switch input:checked+.slider:before{transform:translateX(18px)}
+.roles{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.roles-title{font-size:12px;font-weight:850;margin-bottom:2px}
+.roles-note{font-size:9px;color:var(--muted);margin-bottom:7px}
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px}
+.role{border:1px solid var(--line);border-radius:8px;padding:7px 5px;text-align:center;background:#fff}
+.role input{margin:0 0 4px}
+.role b{display:block;font-size:10px;color:var(--primary)}
+.role span{display:block;font-size:8px;color:var(--muted);margin-top:1px}
+.role.locked{background:#f5f7fa}.role-grid-inner{display:contents}
+.warn-modal{z-index:70}
+.warn-dialog{width:min(100%,420px)}
+.warn-copy{font-size:11px;line-height:1.45;color:var(--text)}
+.warn-copy b{color:var(--primary)}
+.warn-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+.danger{border-color:#d8a4a8;color:var(--red)}
+.actions{display:flex;justify-content:flex-end;gap:7px;margin-top:11px}
+.primary{border:0;background:linear-gradient(90deg,var(--primary),var(--primary2));color:#fff}
+.notice{min-height:16px;font-size:10px;color:var(--muted);margin-top:6px}
+.notice.error{color:var(--red)}
+@media(max-width:650px){
+ .shell{padding:5px}.topbar{padding:7px}.module-icon{width:34px;height:34px;flex-basis:34px;font-size:20px}.head{display:none}
+ .labels-trigger{font-size:9px;padding:0 4px;gap:4px}.labels-trigger .gear{font-size:16px}
+ .row{grid-template-columns:minmax(0,1fr) auto;padding:8px}
+ .row>.state{display:none}.row>.btn{min-height:29px}
+ .identity{grid-template-columns:1fr}.dialog{margin-top:2vh}
+ .role-grid{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+ .role{padding:6px 2px}
+}
+.role-label-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 10px}.role-label-grid label{font-size:10px;font-weight:800;color:var(--primary)}.role-label-grid input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:7px;padding:8px;color:var(--text);font-size:11px;font-weight:500}
+.labels-dialog{width:min(100%,440px);margin-top:9vh}.labels-intro{font-size:10px;line-height:1.45;color:var(--muted);margin:0 0 12px}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="topbar">
+    <div class="module-icon" aria-hidden="true">👥</div>
+    <div class="top">
+      <div class="title">
+        <h1>Gestión de usuarios</h1>
+      </div>
+      <div class="version">v0.4.9</div>
+    </div>
+  </div>
+
+  <div class="search">
+    <input id="search" autocomplete="off" placeholder="Buscar por nombre o correo…">
+    <button id="btnOpenLabels" class="labels-trigger" type="button" aria-label="Etiquetas de roles"><span class="gear" aria-hidden="true">⚙</span><span>Etiquetas de roles</span></button>
+  </div>
+  <section class="user-list-card" aria-label="Listado de usuarios">
+  <div class="summary" id="summary">Cargando usuarios…</div>
+  <div class="row head">
+    <div><button class="sort active asc" data-sort="usuario">Usuario</button></div>
+    <div><button class="sort" data-sort="roles">Roles</button></div>
+    <div><button class="sort" data-sort="activo">Activo</button></div>
+    <div><button class="sort" data-sort="plan">Plan</button></div>
+    <div><button class="sort" data-sort="codigo">Código</button></div>
+    <div></div>
+  </div>
+  <div id="list" class="list"><div class="loading">Cargando…</div></div>
+  </section>
+</main>
+
+<div id="labelsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="labelsTitle">
+  <div class="dialog labels-dialog">
+    <div class="dialog-top"><div class="dialog-title"><h2 id="labelsTitle">Etiquetas de roles</h2><p>Configuración de la Empresa Operadora</p></div><button id="btnCloseLabels" class="close" type="button" aria-label="Cerrar">×</button></div>
+    <div class="body"><p class="labels-intro">Personaliza los nombres visibles de los roles disponibles.</p><div id="roleLabels" class="role-label-grid"></div><div id="labelsNotice" class="notice"></div><div class="actions"><button id="btnCancelLabels" class="btn" type="button">Cancelar</button><button id="btnSaveLabels" class="btn primary" type="button">Guardar</button></div></div>
+  </div>
+</div>
+
+<div id="modal" class="modal">
+  <div class="dialog">
+    <div class="dialog-top">
+      <div class="dialog-title">
+        <h2 id="mName">Usuario</h2>
+        <p id="mEmail">—</p>
+      </div>
+      <button id="btnClose" class="close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="body">
+      <div class="identity">
+        <div class="data"><label>Código USR</label><div id="mCode">—</div></div>
+        <div class="data"><label>WhatsApp</label><div id="mPhone">—</div></div>
+      </div>
+
+      <div class="diagnostic">
+        <div class="diag"><b id="mPr">0</b><span>Pr · Plan</span></div>
+        <div class="diag"><b id="mCo">0</b><span>Co · Código</span></div>
+        <div class="diag"><b id="mUs">0</b><span>Us · Activo</span></div>
+      </div>
+
+      <div class="control">
+        <div class="switch-row">
+          <div class="switch-copy">
+            <b>Usuario activo</b>
+            <span>Controla el acceso del usuario a esta APP en la EO.</span>
+          </div>
+          <label class="switch">
+            <input id="mActive" type="checkbox">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="control" style="margin-top:10px">
+        <div class="switch-row">
+          <div class="switch-copy">
+            <b>Acceso por código</b>
+            <span>Control administrativo de la EO.</span>
+          </div>
+          <label class="switch">
+            <input id="mCodeAccess" type="checkbox">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="roles">
+        <div class="roles-title">Roles</div>
+        <div class="roles-note">USU es base. ADM concede acceso al Panel ADM EO.</div>
+        <div class="role-grid">
+          <label class="role locked"><input id="roleUSU" type="checkbox" checked disabled><b>USU</b><span>Usuario</span></label>
+          <label class="role"><input id="roleADM" type="checkbox"><b>ADM</b><span>Panel ADM</span></label>
+          <div id="configurableRoles" class="role-grid-inner"></div>
+        </div>
+      </div>
+
+      <div id="notice" class="notice"></div>
+      <div class="actions">
+        <button id="btnCancel" class="btn">Cancelar</button>
+        <button id="btnSave" class="btn primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="deactivateWarning" class="modal warn-modal">
+  <div class="dialog warn-dialog">
+    <div class="dialog-top">
+      <div class="dialog-title">
+        <h2>Desactivar usuario</h2>
+        <p>Confirmación</p>
+      </div>
+      <button id="btnDeactivateClose" class="close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="body">
+      <div class="warn-copy">
+        <b>¿Desactivar a este usuario?</b><br><br>
+        Perderá el acceso a esta APP en la Empresa Operadora. Su registro se conservará y podrá reactivarse posteriormente.
+      </div>
+      <div class="warn-actions">
+        <button id="btnDeactivateCancel" class="btn">Cancelar</button>
+        <button id="btnDeactivateConfirm" class="btn danger">Desactivar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="admWarning" class="modal warn-modal">
+  <div class="dialog warn-dialog">
+    <div class="dialog-top">
+      <div class="dialog-title">
+        <h2 id="admWarningTitle">Acceso administrativo</h2>
+        <p>Rol ADM · Empresa Operadora</p>
+      </div>
+      <button id="btnAdmWarningClose" class="close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="body">
+      <div id="admWarningCopy" class="warn-copy"></div>
+      <div class="warn-actions">
+        <button id="btnAdmWarningCancel" class="btn">Cancelar</button>
+        <button id="btnAdmWarningConfirm" class="btn primary">Confirmar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SOURCE='SCAD_PAEO_USERS';
+const SOURCE_VELO='SCAD_PAEO_USERS_VELO';
+const $=s=>document.querySelector(s);
+
+let state={eo:null,items:[],selected:null,busy:false,currentAdmin:null,pendingSave:null,capacidadUsuarios:null,sort:{key:'usuario',dir:'asc'},rolesConfigurables:['A','B','C'],etiquetasRoles:{},rolesDisponibles:false};
+
+function post(action,payload={}){
+  parent.postMessage({source:SOURCE,action,payload},'*');
+}
+function esc(v=''){
+  return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function bool(v){return v===true}
+function rolesOf(x={}){
+  const allowed=['USU','ADM',...state.rolesConfigurables];
+  const input=Array.isArray(x.roles)?x.roles:[];
+  const set=new Set(input.map(v=>String(v||'').trim().toUpperCase()).filter(v=>allowed.includes(v)));
+  set.add('USU');
+  return allowed.filter(v=>set.has(v));
+}
+function selectedRoles(){
+  return ['USU',...($('#roleADM').checked?['ADM']:[]),
+    ...state.rolesConfigurables.filter(r=>document.querySelector('[data-role="'+r+'"]').checked)];
+}
+function roleLabel(role){
+  return role==='USU'?'Usuario':role==='ADM'?'Panel ADM':(state.etiquetasRoles[role]||'Rol '+role);
+}
+function renderRoleConfiguration(){
+  $('#configurableRoles').innerHTML=state.rolesConfigurables.map(r=>
+    `<label class="role"><input data-role="${esc(r)}" type="checkbox"><b>${esc(r)}</b><span>${esc(roleLabel(r))}</span></label>`).join('');
+  $('#roleLabels').innerHTML=state.rolesConfigurables.map(r=>
+    `<label>${esc(r)}<input data-label-role="${esc(r)}" maxlength="60" value="${esc(roleLabel(r))}"></label>`).join('');
+}
+function badge(v){return `<span class="badge ${bool(v)?'on':'off'}">${bool(v)?'Sí':'No'}</span>`}
+function setNotice(text='',error=false){
+  $('#notice').textContent=text;
+  $('#notice').className='notice'+(error?' error':'');
+}
+function filtered(){
+  const q=$('#search').value.trim().toLocaleLowerCase('es-MX');
+  const base=!q
+    ? [...state.items]
+    : state.items.filter(x=>
+        String(x.nombreCompleto||x.nombreVisible||'').toLocaleLowerCase('es-MX').includes(q) ||
+        String(x.email||'').toLocaleLowerCase('es-MX').includes(q) ||
+        rolesOf(x).map(r=>r+' '+roleLabel(r)).join(' ').toLocaleLowerCase('es-MX').includes(q)
+      );
+
+  const {key,dir}=state.sort;
+  const sign=dir==='desc'?-1:1;
+  const value=x=>{
+    if(key==='usuario')return String(x.nombreCompleto||x.nombreVisible||x.email||'').toLocaleLowerCase('es-MX');
+    if(key==='roles')return rolesOf(x).join(',');
+    if(key==='activo')return bool(x.activo)?1:0;
+    if(key==='plan')return bool(x.activoPricing)?1:0;
+    if(key==='codigo')return bool(x.activoCodigo)?1:0;
+    return '';
+  };
+
+  return base.sort((a,b)=>{
+    const av=value(a),bv=value(b);
+    if(typeof av==='number'&&typeof bv==='number')return (av-bv)*sign;
+    return String(av).localeCompare(String(bv),'es',{sensitivity:'base'})*sign;
+  });
+}
+function renderRoles(x={}){
+  return `<div class="role-badges">${rolesOf(x).map(r=>`<span class="role-badge ${r==='ADM'?'adm':''}">${esc(roleLabel(r))}</span>`).join('')}</div>`;
+}
+function updateSortHeaders(){
+  document.querySelectorAll('[data-sort]').forEach(btn=>{
+    const active=btn.dataset.sort===state.sort.key;
+    btn.classList.toggle('active',active);
+    btn.classList.toggle('asc',active&&state.sort.dir==='asc');
+    btn.classList.toggle('desc',active&&state.sort.dir==='desc');
+  });
+}
+function initials(x={}){
+  const source=String(x.nombreVisible||x.nombreCompleto||'U').trim();
+  const parts=source.split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0]||'U')+(parts[1]?.[0]||'')).toUpperCase();
+}
+function avatarMarkup(x={}){
+  const url=String(x.avatar||'').trim();
+  if(url){
+    return `<img class="avatar" src="${esc(url)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="avatar-fallback" style="display:none">${esc(initials(x))}</span>`;
+  }
+  return `<span class="avatar-fallback">${esc(initials(x))}</span>`;
+}
+function render(){
+  const items=filtered();
+  updateSortHeaders();
+  const c=state.capacidadUsuarios||{};
+  const libre=c.usuariosIlimitados===true||c.modalidad==='LIBRE';
+  const activos=Number.isInteger(c.usuariosActivos)?c.usuariosActivos:state.items.filter(x=>bool(x.activo)).length;
+  const estado=String(c.estadoCapacidadUsuarios||'SIN_CONFIGURAR');
+  const summary=$('#summary');
+  summary.classList.toggle('warning',estado==='PROXIMO_AL_LIMITE');
+  summary.classList.toggle('blocked',estado==='LIMITE_ALCANZADO'||estado==='EXCEDENTE');
+
+  if(libre){
+    summary.textContent=`${items.length} ${items.length===1?'usuario':'usuarios'} · ${activos} activos · Modalidad libre`;
+  }else{
+    const limite=Number.isInteger(c.limiteUsuarios)?c.limiteUsuarios:'—';
+    const disponibles=Number.isInteger(c.usuariosDisponibles)?c.usuariosDisponibles:'—';
+    const excedentes=Number.isInteger(c.usuariosExcedentes)?c.usuariosExcedentes:0;
+    const estadoTexto=estado==='PROXIMO_AL_LIMITE'?'Próximo al límite':estado==='LIMITE_ALCANZADO'?'Límite alcanzado':estado==='EXCEDENTE'?`Excedente: ${excedentes}`:'Disponible';
+    summary.textContent=`${items.length} ${items.length===1?'usuario':'usuarios'} · Activos ${activos}/${limite} · ${excedentes>0?`Excedente ${excedentes}`:`Disponibles ${disponibles}`} · ${estadoTexto}`;
+  }
+
+  $('#list').innerHTML=items.length?items.map(x=>`
+    <div class="row">
+      <div class="person">
+        ${avatarMarkup(x)}
+        <div class="person-copy">
+          <div class="name">${esc(x.nombreCompleto||x.nombreVisible||'Usuario')}</div>
+          <div class="email">${esc(x.email||'')}</div>
+          <span class="usr-code">${esc(x.codigoUSR||'USR')}</span>
+        </div>
+      </div>
+      <div class="state">${renderRoles(x)}</div>
+      <div class="state">${badge(x.activo)}</div>
+      <div class="state">${badge(x.activoPricing)}</div>
+      <div class="state">${badge(x.activoCodigo)}</div>
+      <button class="btn" data-open="${esc(x.id)}">Abrir</button>
+    </div>`).join('')
+    : '<div class="empty">No hay usuarios que coincidan.</div>';
+
+  document.querySelectorAll('[data-open]').forEach(btn=>{
+    btn.onclick=()=>openUser(btn.dataset.open);
+  });
+}
+function openUser(id){
+  const x=state.items.find(u=>String(u.id)===String(id));
+  if(!x)return;
+  state.selected=x;
+  $('#mName').textContent=x.nombreCompleto||x.nombreVisible||'Usuario';
+  $('#mEmail').textContent=x.email||'—';
+  $('#mCode').textContent=x.codigoUSR||'—';
+  $('#mPhone').textContent=x.telefono||'—';
+  $('#mPr').textContent=bool(x.activoPricing)?'1':'0';
+  $('#mCo').textContent=bool(x.activoCodigo)?'1':'0';
+  $('#mUs').textContent=bool(x.activo)?'1':'0';
+  $('#mActive').checked=bool(x.activo);
+  $('#mCodeAccess').checked=bool(x.activoCodigo);
+  const roles=rolesOf(x);
+  $('#roleUSU').checked=true;
+  $('#roleADM').checked=roles.includes('ADM');
+  state.rolesConfigurables.forEach(r=>{document.querySelector('[data-role="'+r+'"]').checked=roles.includes(r)});
+  $('#roleADM').disabled=!state.rolesDisponibles||x.esAdmPrincipal===true;
+  document.querySelectorAll('[data-role]').forEach(input=>{input.disabled=!state.rolesDisponibles});
+  setNotice('');
+  $('#modal').classList.add('on');
+}
+function closeModal(){
+  if(state.busy)return;
+  $('#modal').classList.remove('on');
+  state.selected=null;
+}
+function applyUpdatedUser(user){
+  if(!user?.id)return;
+  const i=state.items.findIndex(x=>String(x.id)===String(user.id));
+  if(i>=0)state.items[i]={...state.items[i],...user};
+  render();
+  openUser(user.id);
+}
+
+document.querySelectorAll('[data-sort]').forEach(btn=>{
+  btn.onclick=()=>{
+    const key=btn.dataset.sort;
+    if(state.sort.key===key){
+      state.sort.dir=state.sort.dir==='asc'?'desc':'asc';
+    }else{
+      state.sort={key,dir:'asc'};
+    }
+    render();
+  };
+});
+
+$('#search').addEventListener('input',render);
+$('#btnClose').onclick=closeModal;
+$('#btnCancel').onclick=closeModal;
+$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))closeModal()});
+
+function continueSave(){
+  if(state.busy||!state.selected||!state.pendingSave)return;
+  const pending=state.pendingSave;
+  state.busy=true;
+  $('#btnSave').disabled=true;
+  setNotice('Guardando…');
+
+  if(pending.activeChanged){
+    pending.activeChanged=false;
+    post('SET_ACTIVE',{
+      usrId:state.selected.id,
+      activo:pending.activo
+    });
+    return;
+  }
+
+  if(pending.codeChanged){
+    pending.codeChanged=false;
+    post('SET_CODE_ACCESS',{
+      usrId:state.selected.id,
+      activoCodigo:pending.activoCodigo
+    });
+    return;
+  }
+
+  if(pending.rolesChanged){
+    pending.rolesChanged=false;
+    post('SET_ROLES',{
+      usrId:state.selected.id,
+      roles:pending.roles
+    });
+    return;
+  }
+
+  state.pendingSave=null;
+  state.busy=false;
+  $('#btnSave').disabled=false;
+}
+
+function closeDeactivateWarning(){
+  $('#deactivateWarning').classList.remove('on');
+}
+function cancelDeactivate(){
+  if(state.selected){
+    $('#mActive').checked=bool(state.selected.activo);
+  }
+  closeDeactivateWarning();
+}
+function confirmDeactivate(){
+  $('#mActive').checked=false;
+  closeDeactivateWarning();
+}
+function openDeactivateWarning(){
+  $('#deactivateWarning').classList.add('on');
+}
+
+$('#mActive').onchange=()=>{
+  if(!state.selected)return;
+
+  const wasActive=bool(state.selected.activo);
+  const wantsActive=$('#mActive').checked;
+
+  if(wasActive&&!wantsActive){
+    openDeactivateWarning();
+  }
+};
+
+$('#btnDeactivateClose').onclick=cancelDeactivate;
+$('#btnDeactivateCancel').onclick=cancelDeactivate;
+$('#btnDeactivateConfirm').onclick=confirmDeactivate;
+$('#deactivateWarning').addEventListener('click',e=>{
+  if(e.target===$('#deactivateWarning'))cancelDeactivate();
+});
+
+function closeAdmWarning(){
+  $('#admWarning').classList.remove('on');
+}
+function openAdmWarning(assigning){
+  $('#admWarningTitle').textContent=assigning?'Asignar acceso administrativo':'Retirar acceso administrativo';
+  $('#admWarningCopy').innerHTML=assigning
+    ? '<b>Este usuario tendrá acceso al Panel ADM de la Empresa Operadora.</b><br><br>Podrá realizar acciones administrativas conforme a las funciones habilitadas en la aplicación. Esta asignación no modifica al ADM Principal.'
+    : '<b>Este usuario perderá el acceso al Panel ADM de la Empresa Operadora.</b><br><br>Los demás roles y su acceso operativo no se modifican.';
+  $('#btnAdmWarningConfirm').textContent=assigning?'Asignar ADM':'Retirar ADM';
+  $('#btnAdmWarningConfirm').className=assigning?'btn primary':'btn danger';
+  $('#admWarning').classList.add('on');
+}
+
+$('#btnAdmWarningClose').onclick=()=>{state.pendingSave=null;closeAdmWarning()};
+$('#btnAdmWarningCancel').onclick=()=>{state.pendingSave=null;closeAdmWarning()};
+$('#btnAdmWarningConfirm').onclick=()=>{closeAdmWarning();continueSave()};
+$('#admWarning').addEventListener('click',e=>{
+  if(e.target===$('#admWarning')){state.pendingSave=null;closeAdmWarning()}
+});
+
+$('#btnSave').onclick=()=>{
+  if(state.busy||!state.selected)return;
+
+  const oldRoles=rolesOf(state.selected);
+  const newRoles=selectedRoles();
+  const oldAdm=oldRoles.includes('ADM');
+  const newAdm=newRoles.includes('ADM');
+
+  if(state.selected.esAdmPrincipal===true&&!newAdm){
+    setNotice('El ADM Principal no puede perder el rol ADM.',true);
+    $('#roleADM').checked=true;
+    return;
+  }
+
+  state.pendingSave={
+    activo:$('#mActive').checked,
+    activeChanged:bool(state.selected.activo)!==$('#mActive').checked,
+    activoCodigo:$('#mCodeAccess').checked,
+    codeChanged:bool(state.selected.activoCodigo)!==$('#mCodeAccess').checked,
+    roles:state.rolesDisponibles?newRoles:oldRoles,
+    rolesChanged:JSON.stringify(oldRoles)!==JSON.stringify(newRoles)
+  };
+
+  if(!state.pendingSave.activeChanged&&!state.pendingSave.codeChanged&&!state.pendingSave.rolesChanged){
+    setNotice('No hay cambios por guardar.');
+    state.pendingSave=null;
+    return;
+  }
+
+  if(oldAdm!==newAdm){
+    openAdmWarning(newAdm);
+    return;
+  }
+
+  continueSave();
+};
+
+window.addEventListener('message',event=>{
+  const m=event.data||{};
+  if(m.source!==SOURCE_VELO)return;
+
+  if(m.type==='CONTEXT'){
+    state.eo=m.payload?.eo||null;
+    state.items=Array.isArray(m.payload?.items)?m.payload.items:[];
+    state.currentAdmin=m.payload?.currentAdmin||null;
+    state.capacidadUsuarios=m.payload?.capacidadUsuarios||null;
+    state.rolesConfigurables=Array.isArray(m.payload?.rolesConfigurables)?m.payload.rolesConfigurables:['A','B','C'];
+    state.etiquetasRoles=m.payload?.etiquetasRoles||{};
+    state.rolesDisponibles=m.payload?.rolesDisponibles===true;
+    $('#btnSaveLabels').disabled=!state.rolesDisponibles;
+    $('#labelsNotice').textContent=state.rolesDisponibles?'':(m.payload?.errorRoles||'No se pudo cargar la configuración de roles.');
+    renderRoleConfiguration();
+    state.busy=false;
+    $('#btnSave').disabled=false;
+    render();
+  }
+
+  if(m.type==='ROLE_LABELS_SAVED'){
+    state.etiquetasRoles=m.payload?.etiquetas||{};
+    $('#btnSaveLabels').disabled=false;
+    $('#labelsNotice').textContent=m.payload?.mensaje||'Etiquetas guardadas.';
+    renderRoleConfiguration();
+    render();
+    $('#labelsModal').classList.remove('on');
+  }
+
+  if(m.type==='UPDATED'){
+    if(m.payload?.user)applyUpdatedUser(m.payload.user);
+
+    if(state.pendingSave&&(state.pendingSave.activeChanged||state.pendingSave.codeChanged||state.pendingSave.rolesChanged)){
+      state.busy=false;
+      continueSave();
+      return;
+    }
+
+    state.pendingSave=null;
+    state.busy=false;
+    $('#btnSave').disabled=false;
+    setNotice(m.payload?.mensaje||'Usuario actualizado.');
+  }
+
+  if(m.type==='ERROR'){
+    state.pendingSave=null;
+    state.busy=false;
+    $('#btnSave').disabled=false;
+    setNotice(m.payload?.mensaje||'No fue posible completar la operación.',true);
+    $('#btnSaveLabels').disabled=false;
+    $('#labelsNotice').textContent=m.payload?.mensaje||'No se guardaron las etiquetas';
+  }
+});
+
+function closeLabelsModal(){
+  if($('#btnSaveLabels').disabled&&state.rolesDisponibles)return;
+  $('#labelsModal').classList.remove('on');
+}
+$('#btnOpenLabels').onclick=()=>{
+  renderRoleConfiguration();
+  $('#labelsModal').classList.add('on');
+  if(state.rolesDisponibles)$('#labelsNotice').textContent='';
+};
+$('#btnCloseLabels').onclick=closeLabelsModal;
+$('#btnCancelLabels').onclick=closeLabelsModal;
+$('#labelsModal').addEventListener('click',e=>{if(e.target===$('#labelsModal'))closeLabelsModal()});
+$('#btnSaveLabels').onclick=()=>{
+  if(!state.rolesDisponibles)return;
+  const etiquetas={};
+  document.querySelectorAll('[data-label-role]').forEach(input=>{etiquetas[input.dataset.labelRole]=input.value.trim()});
+  if(Object.values(etiquetas).some(v=>!v||v.length>60)){
+    $('#labelsNotice').textContent='Cada rol requiere una etiqueta de 1 a 60 caracteres.';return;
+  }
+  $('#btnSaveLabels').disabled=true;
+  $('#labelsNotice').textContent='Guardando…';
+  post('SAVE_ROLE_LABELS',{etiquetas});
+};
+
+post('INIT');
+</script>
+</body>
+</html>

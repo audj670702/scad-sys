@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCaD · Gestión de acceso</title>
+<style>
+:root{
+  --bg:#f2f6ff;--surface:#fff;--text:#132b4d;--muted:#657a9b;
+  --line:#d5e0f1;--primary:#123f6d;--primary2:#1769aa;
+  --blue:#1674d1;--blueSoft:#dbeafe;--green:#1f7a52;--red:#e52d3d;
+  --amber:#9a6500;--gray:#697586;--shadow:0 5px 18px rgba(18,63,109,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{width:min(100%,980px);margin:auto;padding:10px}
+.topbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;box-shadow:var(--shadow)}
+.module-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--blueSoft);font-size:22px;flex:0 0 38px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0}
+.title{min-width:0}
+.title h1{font-size:17px;margin:0;color:var(--primary)}
+.title p{font-size:11px;color:var(--muted);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.version{font-size:9px;color:#8fa0b8;white-space:nowrap;padding-top:0}
+.capacity-line{display:grid;grid-template-columns:repeat(4,minmax(0,auto));justify-content:start;gap:7px 18px;margin:0 2px 8px;font-size:10px;color:var(--muted)}
+.capacity-line b{color:var(--primary);font-size:11px}
+.capacity-line.warning b{color:var(--amber)}
+.capacity-line.blocked b{color:var(--red)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.section-title-main{display:flex;align-items:center;gap:6px;min-width:0}
+.section-icon{font-size:14px;line-height:1;flex:0 0 auto}
+.note-table-icon{width:16px;height:16px;display:inline-grid;place-items:center;color:var(--primary)}
+.note-table-icon svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card-toggle{border:0;background:transparent;color:var(--primary);font-size:23px;line-height:1;padding:2px 4px;border-radius:7px;min-width:30px;height:30px;display:grid;place-items:center}
+.card-toggle:hover{background:#eef6fd}
+.card-head-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+.card-body{display:block}
+.card.collapsed .card-body{display:none}
+.section-title h2{font-size:13px;margin:0;color:var(--primary)}
+.section-title span{font-size:10px;color:var(--muted)}
+.pricing-card{margin-bottom:10px}
+.policy-card{margin-bottom:10px}
+.policy-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.policy-title{font-size:13px;font-weight:900;color:var(--primary);display:flex;align-items:center;gap:6px}
+.lock-btn{border:0;background:transparent;color:var(--primary);font-size:20px;line-height:1;padding:4px 6px;border-radius:7px}
+.lock-btn:hover{background:#eef6fd}
+.policy-line{display:flex;align-items:center;gap:10px}
+.registration-options{display:flex;align-items:flex-start;gap:18px;flex-wrap:nowrap;min-width:0;flex:1}
+.registration-option{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;font-size:11px;font-weight:800;color:var(--primary);white-space:nowrap;text-align:center}
+.registration-option input{width:15px;height:15px;margin:0;accent-color:var(--blue);flex:0 0 auto}
+.registration-option.locked{opacity:.62}
+.policy-actions{display:flex;justify-content:flex-end;margin:0 0 0 auto;flex:0 0 auto}
+.policy-state{font-size:10px;color:var(--muted);margin-left:auto}
+.disabled-card{opacity:.48;pointer-events:none}
+.pricing-search-line{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;align-items:center}
+.plan-search{position:relative}
+.plan-search input{width:100%;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;color:var(--text);background:#fff}
+.matches{display:none;position:absolute;z-index:20;left:0;right:0;top:36px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);max-height:190px;overflow:auto}
+.matches.on{display:block}
+.match{width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;padding:9px 10px;font-size:12px;color:var(--text)}
+.match:last-child{border-bottom:0}
+.match:hover{background:#f3f7fb}
+.selected-title{font-size:10px;font-weight:800;color:var(--muted);margin:9px 0 5px}
+.plans{display:grid;gap:6px}
+.plan{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:#fff}
+.plan-remove{border:0;background:transparent;color:var(--red);font-size:18px;line-height:1;padding:0 3px;min-width:24px}
+.plan-main{min-width:0;flex:1}
+.plan-name{font-size:12px;font-weight:800}
+.plan-selected{border-color:#9db9d2;background:#f4f9fd}
+.plan-state{margin-top:2px;font-size:9.5px;color:var(--green);font-weight:750}
+.plan-suspended{border-color:#e7c980;background:#fffaf0}
+.plan-suspended .plan-state{color:var(--amber)}
+.pricing-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.generate{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.field input{width:100%;height:32px;border:1px solid var(--line);border-radius:8px;padding:0 10px;color:var(--text);background:#fff}
+.btn{border:0;border-radius:7px;height:32px;min-height:32px;width:132px;padding:0 10px;font-weight:800;font-size:10.5px;white-space:nowrap}
+.btn-primary{background:linear-gradient(90deg,var(--primary),var(--primary2));color:#fff}
+.btn-light{background:#fff;border:1px solid var(--line);color:var(--primary)}
+.btn-light:hover{border-color:#9bbce1;background:#f7faff}
+.btn-danger{background:#fff;border:1px solid #edc8cb;color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.notice{min-height:18px;margin:7px 1px 0;font-size:11px;color:var(--muted)}
+.notice.error{color:var(--red)}
+.created{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.created.on{display:block}
+.created-row{display:flex;gap:8px;align-items:center}
+.code{font-size:20px;font-weight:900;letter-spacing:.08em;color:var(--primary);flex:1}
+.expiry{font-size:11px;color:var(--muted);margin-top:2px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px}
+.toolbar h2{font-size:13px;margin:0}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filter{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;padding:5px 8px;font-size:10px;font-weight:800}
+.filter.on{border-color:#9db9d2;background:#eef6fd;color:var(--primary)}
+.list{display:grid;gap:6px}
+.row{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.row-main{min-width:0}
+.row-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.row-code{font-size:13px;font-weight:900;letter-spacing:.04em}
+.badge{font-size:9px;font-weight:900;border-radius:6px;padding:3px 6px}
+.disponible{background:#e9f6ef;color:var(--green)}
+.utilizado{background:#edf1f5;color:#4e5b6a}
+.vencido{background:#fff3d8;color:var(--amber)}
+.revocado{background:#fdebed;color:var(--red)}
+.meta{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:18px 8px}
+.loading{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.prealta-card{margin-top:10px}
+.prealta-main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.prealta-copy{font-size:10px;color:var(--muted);line-height:1.4}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(19,43,77,.32);padding:14px;align-items:center;justify-content:center}
+.modal.on{display:flex}
+.modal-box{width:min(100%,560px);max-height:calc(100vh - 28px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(18,63,109,.18);padding:12px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.modal-head h2{font-size:13px;margin:0;color:var(--primary)}
+.modal-close{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1}
+.avatar-line{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:#f4f9fd;display:grid;place-items:center;overflow:hidden;color:var(--primary);font-weight:900}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-tools{font-size:10px;color:var(--muted);line-height:1.35}
+.form-grid{display:grid;gap:8px}
+.form-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+@media(max-width:600px){
+ .shell{padding:5px}.topbar{padding:7px;gap:7px}.module-icon{width:34px;height:34px;flex-basis:34px;font-size:20px}.card{padding:10px}.generate{grid-template-columns:1fr auto}.policy-line{align-items:flex-start;gap:6px}.registration-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;min-width:0;overflow:visible;padding-bottom:0}.registration-option{min-width:0;width:100%;font-size:9px;white-space:normal;line-height:1.08}.registration-option span{display:block;width:100%;text-align:center}.policy-actions{margin-left:0}.pricing-search-line{grid-template-columns:minmax(0,1fr) 118px}.btn{width:118px}
+ .toolbar{align-items:flex-start;flex-direction:column}.created-row{align-items:stretch;flex-wrap:wrap}
+ .code{flex-basis:100%}.row{padding:8px}.row .btn{min-height:32px;padding:0 9px}
+ .pricing-actions,.policy-actions{display:flex}.policy-line{flex-wrap:wrap}.policy-actions{width:100%;justify-content:flex-end}
+ .capacity-line{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+ .prealta-main{grid-template-columns:minmax(0,1fr) auto}
+ .modal{align-items:flex-end;padding:0}.modal-box{border-radius:12px 12px 0 0;max-height:92vh;width:100%}
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="topbar">
+    <div class="module-icon" aria-hidden="true">🔑</div>
+    <div class="top">
+      <div class="title">
+        <h1>Gestión de acceso</h1>
+      </div>
+      <div class="version">v0.1.8</div>
+    </div>
+  </div>
+
+  <div id="capacityLine" class="capacity-line">
+    <span>Modalidad: <b>—</b></span>
+    <span>Activos: <b>—</b></span>
+  </div>
+
+  <section class="card policy-card" data-card="policy">
+    <div class="policy-head">
+      <div class="policy-title"><span class="section-icon note-table-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3.5" y="4" width="17" height="16" rx="2"></rect><path d="M7 8h10M7 12h10M7 16h6"></path><path d="M7 4v3M17 4v3"></path></svg></span>Forma de registro</div>
+      <button id="btnPolicyLock" class="lock-btn" type="button" aria-label="Desbloquear configuración" title="Desbloquear configuración">🔒</button>
+      <button class="card-toggle" type="button" data-toggle-card="policy" aria-label="Ocultar Forma de registro" title="Ocultar">▴</button>
+    </div>
+    <div class="card-body">
+      <div class="policy-line">
+        <div class="registration-options">
+          <label class="registration-option" id="optionDirect"><input id="methodDirect" type="checkbox"><span>Registro directo</span></label>
+          <label class="registration-option" id="optionPlan"><input id="methodPricing" type="checkbox"><span>Plan de pago</span></label>
+          <label class="registration-option" id="optionCode"><input id="methodCode" type="checkbox"><span>Código de acceso</span></label>
+          <label class="registration-option" id="optionFree"><input id="methodFree" type="checkbox"><span>Acceso libre</span></label>
+        </div>
+        <div class="policy-actions"><button class="btn btn-primary" id="btnSavePolicy" disabled>Guardar</button></div>
+      </div>
+      <div id="policyNotice" class="notice"></div>
+    </div>
+  </section>
+
+  <section id="pricingCard" class="card pricing-card collapsed" data-card="pricing">
+    <div class="section-title"><div class="section-title-main"><span class="section-icon" aria-hidden="true">💳</span><h2>Planes de pago</h2></div><div class="card-head-actions"><span id="pricingCount">0 planes vinculados</span><button class="card-toggle" type="button" data-toggle-card="pricing" aria-label="Mostrar Planes de pago" title="Mostrar">▾</button></div></div>
+    <div class="card-body">
+      <div class="pricing-search-line"><div class="plan-search"><input id="planSearch" autocomplete="off" placeholder="Buscar Plan de pago…"><div id="matches" class="matches"></div></div><button class="btn btn-primary" id="btnSavePricing">Guardar planes</button></div>
+      <div class="selected-title">Planes de pago vinculados</div>
+      <div id="plans" class="plans"></div>
+      <div id="pricingNotice" class="notice"></div>
+    </div>
+  </section>
+
+  <section id="codesCard" class="card collapsed" data-card="codes">
+    <div class="section-title"><div class="section-title-main"><span class="section-icon" aria-hidden="true">🔐</span><h2>Códigos de acceso</h2></div><div class="card-head-actions"><span>Un solo uso</span><button class="card-toggle" type="button" data-toggle-card="codes" aria-label="Mostrar Códigos de acceso" title="Mostrar">▾</button></div></div>
+    <div class="card-body">
+    <div class="generate">
+      <div class="field"><label for="referencia">Referencia opcional</label><input id="referencia" maxlength="120" placeholder="Ej. Torre B · Administración"></div>
+      <button class="btn btn-primary" id="btnGenerate">Generar código</button>
+    </div>
+    <div id="notice" class="notice"></div>
+    <div id="created" class="created"><div class="created-row"><div><div class="code" id="createdCode"></div><div class="expiry" id="createdExpiry"></div></div><button class="btn btn-light" id="btnCopy">Copiar</button></div></div>
+    <div class="pricing-actions"><button class="btn btn-light" id="btnIssuedCodes" type="button">Ver códigos emitidos</button></div>
+    </div>
+  </section>
+
+  <section id="prealtaCard" class="card prealta-card collapsed" data-card="prealta">
+    <div class="section-title"><div class="section-title-main"><span class="section-icon" aria-hidden="true">👤</span><h2>Registro directo</h2></div><button class="card-toggle" type="button" data-toggle-card="prealta" aria-label="Mostrar Registro directo" title="Mostrar">▾</button></div>
+    <div class="card-body">
+      <div class="prealta-main">
+        <div class="prealta-copy">Registra previamente a un usuario en esta EO. El correo permitirá vincular su cuenta cuando inicie sesión por primera vez.</div>
+        <button class="btn btn-primary" id="btnPrealta">Registrar usuario</button>
+      </div>
+      <div id="prealtaNotice" class="notice"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="issuedCodesModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>Códigos emitidos</h2>
+      <button id="btnCloseIssuedCodes" class="modal-close" type="button">×</button>
+    </div>
+    <div class="toolbar" style="margin-top:0">
+      <div class="filters" id="filters">
+        <button class="filter on" data-filter="TODOS">Todos</button>
+        <button class="filter" data-filter="DISPONIBLE">Disponibles</button>
+        <button class="filter" data-filter="UTILIZADO">Utilizados</button>
+        <button class="filter" data-filter="VENCIDO">Vencidos</button>
+        <button class="filter" data-filter="REVOCADO">Revocados</button>
+      </div>
+    </div>
+    <div id="list" class="list"><div class="loading">Cargando…</div></div>
+  </div>
+</div>
+
+<div id="prealtaModal" class="modal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Registrar usuario</h2><button id="btnClosePrealta" class="modal-close" type="button">×</button></div>
+    <div class="avatar-line">
+      <div id="avatarPreview" class="avatar">U</div>
+      <div class="avatar-tools">Avatar · opcional<br>La fotografía se carga desde el control de la página.</div>
+    </div>
+    <form id="prealtaForm" class="form-grid">
+      <div class="field"><label for="preNombre">Nombre(s) *</label><input id="preNombre" required></div>
+      <div class="form-two">
+        <div class="field"><label for="prePaterno">Apellido paterno *</label><input id="prePaterno" required></div>
+        <div class="field"><label for="preMaterno">Apellido materno *</label><input id="preMaterno" required></div>
+      </div>
+      <div class="form-two">
+        <div class="field"><label for="preVisible">Nombre visible *</label><input id="preVisible" required></div>
+        <div class="field"><label for="preTelefono">WhatsApp</label><input id="preTelefono" type="tel"></div>
+      </div>
+      <div class="field"><label for="preEmail">Correo electrónico *</label><input id="preEmail" type="email" required></div>
+      <div id="preFormNotice" class="notice"></div>
+      <div class="modal-actions">
+        <button class="btn btn-light" id="btnCancelPrealta" type="button">Cancelar</button>
+        <button class="btn btn-primary" id="btnSavePrealta" type="submit">Registrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const SOURCE='SCAD_NEXUS_ACCESS_CODES';
+const SOURCE_VELO='SCAD_NEXUS_ACCESS_CODES_VELO';
+const $=s=>document.querySelector(s);
+
+let state={
+  eo:null,items:[],filter:'TODOS',created:null,busy:false,pricingBusy:false,
+  plans:[],selectedPlanIds:[],
+  policy:{modoAcceso:'SIN_CONFIGURAR',accesoPricing:false,accesoCodigo:false},
+  policyBusy:false,policyLocked:true,capacidadUsuarios:null,
+  prealtaBusy:false,directEnabled:false
+};
+let nombreVisibleManual=false;
+
+function post(action,payload={}){parent.postMessage({source:SOURCE,action,payload},'*')}
+function esc(v=''){return String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function fmt(v){if(!v)return '—';const d=new Date(v);if(Number.isNaN(d.getTime()))return '—';return new Intl.DateTimeFormat('es-MX',{dateStyle:'medium'}).format(d)}
+function setNotice(text='',error=false){const n=$('#notice');n.textContent=text;n.className='notice'+(error?' error':'')}
+function setPricingNotice(text='',error=false){const n=$('#pricingNotice');n.textContent=text;n.className='notice'+(error?' error':'')}
+function setPolicyNotice(text='',error=false){const n=$('#policyNotice');n.textContent=text;n.className='notice'+(error?' error':'')}
+function setPrealtaNotice(text='',error=false){const n=$('#prealtaNotice');n.textContent=text;n.className='notice'+(error?' error':'')}
+function setPreFormNotice(text='',error=false){const n=$('#preFormNotice');n.textContent=text;n.className='notice'+(error?' error':'')}
+function setBusy(value){state.busy=value;syncCapacityControls()}
+function setPricingBusy(value){state.pricingBusy=value;$('#btnSavePricing').disabled=value}
+function setPolicyBusy(value){state.policyBusy=value;$('#btnSavePolicy').disabled=value||state.policyLocked}
+
+function normalizePolicy(policy={}){
+ const mode=['SIN_CONFIGURAR','CONTROLADO','LIBRE'].includes(String(policy.modoAcceso||'').toUpperCase())?String(policy.modoAcceso).toUpperCase():'SIN_CONFIGURAR';
+ state.policy={modoAcceso:mode,accesoPricing:policy.accesoPricing===true,accesoCodigo:policy.accesoCodigo===true};state.directEnabled=policy.accesoDirecto===true;
+}
+function policyFromControls(){
+ const libre=$('#methodFree').checked===true,plan=$('#methodPricing').checked===true,codigo=$('#methodCode').checked===true;
+ if(libre)return{modoAcceso:'LIBRE',accesoPricing:plan,accesoCodigo:codigo};
+ if(plan||codigo)return{modoAcceso:'CONTROLADO',accesoPricing:plan,accesoCodigo:codigo};
+ return{modoAcceso:'SIN_CONFIGURAR',accesoPricing:false,accesoCodigo:false};
+}
+function isContractFree(){const c=state.capacidadUsuarios||{};return c.usuariosIlimitados===true||c.modalidad==='LIBRE'}
+function accessFreeActive(){return state.policy.modoAcceso==='LIBRE'}
+function capacityBlocksCodes(){const c=state.capacidadUsuarios||{},estado=String(c.estadoCapacidadUsuarios||'SIN_CONFIGURAR');return accessFreeActive()||(!isContractFree()&&(estado==='LIMITE_ALCANZADO'||estado==='EXCEDENTE'))}
+function capacityBlocksActivation(){const c=state.capacidadUsuarios||{},estado=String(c.estadoCapacidadUsuarios||'SIN_CONFIGURAR');return !isContractFree()&&(estado==='LIMITE_ALCANZADO'||estado==='EXCEDENTE')}
+function capacityBlockMessage(){const c=state.capacidadUsuarios||{},estado=String(c.estadoCapacidadUsuarios||'SIN_CONFIGURAR');if(accessFreeActive())return'Los códigos de acceso quedan suspendidos mientras Acceso libre esté activo.';if(estado==='EXCEDENTE')return`No se pueden emitir códigos: excedente de ${Number(c.usuariosExcedentes)||0} usuario(s).`;if(estado==='LIMITE_ALCANZADO')return'No se pueden emitir códigos: límite de usuarios alcanzado.';return''}
+function syncCapacityControls(){
+ const blocked=capacityBlocksCodes();$('#btnGenerate').disabled=state.busy||blocked;$('#referencia').disabled=blocked;$('#btnGenerate').title=blocked?capacityBlockMessage():'';
+ $('#methodFree').disabled=state.policyLocked||!isContractFree();$('#optionFree').classList.toggle('locked',state.policyLocked||!isContractFree());
+ if(!state.policyLocked){const free=accessFreeActive();$('#methodPricing').disabled=free;$('#optionPlan').classList.toggle('locked',free);$('#methodCode').disabled=blocked;$('#optionCode').classList.toggle('locked',blocked)}
+}
+function setPolicyLocked(value){
+ state.policyLocked=value===true;const free=accessFreeActive();$('#methodDirect').disabled=state.policyLocked;$('#methodPricing').disabled=state.policyLocked||free;$('#methodCode').disabled=state.policyLocked||capacityBlocksCodes();$('#methodFree').disabled=state.policyLocked||!isContractFree();
+ document.querySelectorAll('.registration-option').forEach(el=>el.classList.toggle('locked',state.policyLocked));
+ $('#optionPlan').classList.toggle('locked',state.policyLocked||free);$('#optionCode').classList.toggle('locked',state.policyLocked||capacityBlocksCodes());$('#optionFree').classList.toggle('locked',state.policyLocked||!isContractFree());
+ $('#btnSavePolicy').disabled=state.policyLocked||state.policyBusy;$('#btnPolicyLock').textContent=state.policyLocked?'🔒':'🔓';
+ $('#btnPolicyLock').title=state.policyLocked?'Desbloquear configuración':'Bloquear configuración';$('#btnPolicyLock').setAttribute('aria-label',$('#btnPolicyLock').title);syncCapacityControls();
+}
+function renderPolicy(){
+ const p=state.policy;$('#methodDirect').checked=state.directEnabled===true;$('#methodPricing').checked=p.accesoPricing===true;$('#methodCode').checked=p.accesoCodigo===true;$('#methodFree').checked=p.modoAcceso==='LIBRE';
+ let label='Sin configurar';if(p.modoAcceso==='LIBRE')label='Acceso libre';if(p.modoAcceso==='CONTROLADO'){if(p.accesoPricing&&p.accesoCodigo)label='Plan de pago + Código';else if(p.accesoPricing)label='Plan de pago';else if(p.accesoCodigo)label='Código de acceso'}
+ const policyStatus=$('#policyStatus');if(policyStatus)policyStatus.textContent=label;
+ const freeActive=p.modoAcceso==='LIBRE',pricingEnabled=!freeActive&&p.accesoPricing===true,codeEnabled=!freeActive&&p.accesoCodigo===true;
+ $('#prealtaCard').classList.toggle('disabled-card',!state.directEnabled);$('#pricingCard').classList.toggle('disabled-card',!pricingEnabled);$('#codesCard').classList.toggle('disabled-card',!codeEnabled);setPolicyLocked(state.policyLocked);
+}
+function normalizePricing(pricing={}){state.plans=Array.isArray(pricing.plans)?pricing.plans:[];state.selectedPlanIds=Array.isArray(pricing.selectedPlanIds)?pricing.selectedPlanIds.map(String):[]}
+function renderCapacity(){
+ const box=$('#capacityLine'),c=state.capacidadUsuarios||{},libre=c.usuariosIlimitados===true||c.modalidad==='LIBRE',activos=Number.isInteger(c.usuariosActivos)?c.usuariosActivos:0,estado=String(c.estadoCapacidadUsuarios||'SIN_CONFIGURAR');
+ box.classList.toggle('warning',estado==='PROXIMO_AL_LIMITE');box.classList.toggle('blocked',estado==='LIMITE_ALCANZADO'||estado==='EXCEDENTE');
+ if(libre){box.innerHTML=`<span>Modalidad: <b>Libre</b></span><span>Activos: <b>${activos}</b></span><span>Capacidad: <b>Sin límite</b></span>`;syncCapacityControls();return}
+ const limite=Number.isInteger(c.limiteUsuarios)?c.limiteUsuarios:'—',disponibles=Number.isInteger(c.usuariosDisponibles)?c.usuariosDisponibles:'—',excedentes=Number.isInteger(c.usuariosExcedentes)?c.usuariosExcedentes:0;
+ const labels={DISPONIBLE:'Disponible',PROXIMO_AL_LIMITE:'Próximo al límite',LIMITE_ALCANZADO:'Límite alcanzado',EXCEDENTE:'Excedente',SIN_CONFIGURAR:'Sin configurar'};
+ box.innerHTML=`<span>Modalidad: <b>Limitado</b></span><span>Activos: <b>${activos} / ${limite}</b></span><span>${excedentes>0?'Excedente':'Disponibles'}: <b>${excedentes>0?excedentes:disponibles}</b></span><span>Estado: <b>${labels[estado]||estado}</b></span>`;syncCapacityControls();
+}
+function selectedPlans(){const ids=new Set(state.selectedPlanIds);return state.plans.filter(plan=>ids.has(String(plan.id||'')))}
+function renderPlans(){
+ const selected=selectedPlans(),suspended=capacityBlocksActivation();$('#pricingCount').textContent=`${selected.length} ${selected.length===1?'plan vinculado':'planes vinculados'}`;
+ $('#plans').innerHTML=selected.length?selected.map(plan=>`<div class="plan plan-selected ${suspended?'plan-suspended':''}"><div class="plan-main"><div class="plan-name">${esc(plan.name||'Plan')}</div><div class="plan-state">${suspended?'Vinculado · Sin capacidad para activar nuevos usuarios':'Vinculado · Disponible para activar usuarios'}</div></div><button class="plan-remove" type="button" data-remove-plan="${esc(String(plan.id||''))}" aria-label="Quitar plan">×</button></div>`).join(''):'<div class="empty">No hay planes vinculados.</div>';
+ document.querySelectorAll('[data-remove-plan]').forEach(btn=>{btn.onclick=()=>{const id=btn.dataset.removePlan;state.selectedPlanIds=state.selectedPlanIds.filter(x=>x!==id);renderPlans();renderMatches($('#planSearch').value)}})
+}
+function renderMatches(value=''){
+ const box=$('#matches'),q=String(value||'').trim().toLocaleLowerCase('es-MX');if(!q){box.classList.remove('on');box.innerHTML='';return}
+ const selected=new Set(state.selectedPlanIds),matches=state.plans.filter(plan=>!selected.has(String(plan.id||''))).filter(plan=>String(plan.name||'').toLocaleLowerCase('es-MX').includes(q)).slice(0,8);
+ box.innerHTML=matches.length?matches.map(plan=>`<button class="match" type="button" data-select-plan="${esc(String(plan.id||''))}">${esc(plan.name||'Plan')}</button>`).join(''):'<div class="empty">Sin coincidencias.</div>';box.classList.add('on');
+ document.querySelectorAll('[data-select-plan]').forEach(btn=>{btn.onclick=()=>{const id=btn.dataset.selectPlan;if(id&&!state.selectedPlanIds.includes(id))state.selectedPlanIds.push(id);$('#planSearch').value='';box.classList.remove('on');box.innerHTML='';renderPlans()}})
+}
+function render(){
+ renderPolicy();renderPlans();renderCapacity();
+ const items=state.filter==='TODOS'?state.items:state.items.filter(x=>x.estado===state.filter);
+ $('#list').innerHTML=items.length?items.map(x=>`<div class="row"><div class="row-main"><div class="row-head"><span class="row-code">${esc(x.codigo)}</span><span class="badge ${String(x.estado||'').toLowerCase()}">${esc(x.estado)}</span></div><div class="meta">${x.referencia?esc(x.referencia)+' · ':''}Alta ${fmt(x.fechaAlta)} · Vence ${fmt(x.fechaVencimiento)}${x.fechaUso?' · Usado '+fmt(x.fechaUso):''}</div></div>${x.estado==='DISPONIBLE'?`<button class="btn btn-danger" data-revoke="${esc(x.id)}">Revocar</button>`:''}</div>`).join(''):'<div class="empty">No hay códigos en este estado.</div>';
+ document.querySelectorAll('[data-revoke]').forEach(b=>{b.onclick=()=>{if(state.busy)return;if(confirm('¿Revocar este código?'))post('REVOKE',{id:b.dataset.revoke})}})
+}
+function resetPrealta(){
+ $('#prealtaForm').reset();nombreVisibleManual=false;$('#avatarPreview').textContent='U';setPreFormNotice('');
+}
+function openPrealta(){resetPrealta();$('#prealtaModal').classList.add('on');post('OPEN_PREALTA')}
+function closePrealta(){if(state.prealtaBusy)return;$('#prealtaModal').classList.remove('on');post('CLOSE_PREALTA')}
+function proposeVisible(){if(nombreVisibleManual)return;const n=$('#preNombre').value.trim().split(/\s+/)[0]||'',p=$('#prePaterno').value.trim().split(/\s+/)[0]||'';$('#preVisible').value=[n,p].filter(Boolean).join(' ')}
+function savePrealta(){
+ if(state.prealtaBusy)return;
+ const payload={nombre:$('#preNombre').value.trim(),apellidoPaterno:$('#prePaterno').value.trim(),apellidoMaterno:$('#preMaterno').value.trim(),nombreVisible:$('#preVisible').value.trim(),telefono:$('#preTelefono').value.trim(),email:$('#preEmail').value.trim().toLowerCase()};
+ if(!payload.nombre||!payload.apellidoPaterno||!payload.apellidoMaterno||!payload.nombreVisible||!payload.email){setPreFormNotice('Completa los campos requeridos.',true);return}
+ state.prealtaBusy=true;$('#btnSavePrealta').disabled=true;setPreFormNotice('Registrando…');post('PREALTA_SAVE',payload);
+}
+document.querySelectorAll('[data-toggle-card]').forEach(btn=>{btn.onclick=()=>{const card=document.querySelector(`[data-card="${btn.dataset.toggleCard}"]`);if(!card)return;const collapsed=card.classList.toggle('collapsed');btn.textContent=collapsed?'▾':'▴';btn.title=collapsed?'Mostrar':'Ocultar';btn.setAttribute('aria-label',`${collapsed?'Mostrar':'Ocultar'} ${card.querySelector('h2,.policy-title')?.textContent?.trim()||'sección'}`)}});
+
+$('#planSearch').addEventListener('input',e=>renderMatches(e.target.value));
+$('#planSearch').addEventListener('focus',e=>{if(e.target.value.trim())renderMatches(e.target.value)});
+document.addEventListener('click',e=>{if(!e.target.closest('.plan-search'))$('#matches').classList.remove('on')});
+$('#btnPolicyLock').onclick=()=>{if(state.policyBusy)return;setPolicyLocked(!state.policyLocked);setPolicyNotice(state.policyLocked?'Configuración bloqueada.':'Configuración desbloqueada.')};
+$('#methodDirect').onchange=()=>{if(state.policyLocked)return;state.directEnabled=$('#methodDirect').checked===true;renderPolicy()};
+$('#methodPricing').onchange=()=>{if(state.policyLocked||accessFreeActive())return;state.policy=policyFromControls();renderPolicy()};
+$('#methodCode').onchange=()=>{if(state.policyLocked||accessFreeActive())return;state.policy=policyFromControls();renderPolicy()};
+$('#methodFree').onchange=()=>{if(state.policyLocked||!isContractFree())return;state.policy=policyFromControls();renderPolicy()};
+$('#btnSavePolicy').onclick=()=>{if(state.policyBusy||state.policyLocked)return;state.policy=policyFromControls();setPolicyBusy(true);setPolicyNotice('Guardando…');post('SAVE_POLICY',{modoAcceso:state.policy.modoAcceso,accesoPricing:state.policy.accesoPricing,accesoCodigo:state.policy.accesoCodigo,accesoDirecto:state.directEnabled===true})};
+$('#btnSavePricing').onclick=()=>{if(state.pricingBusy)return;setPricingBusy(true);setPricingNotice('Guardando…');post('SAVE_PRICING',{planIds:state.selectedPlanIds})};
+$('#btnGenerate').onclick=()=>{if(state.busy||capacityBlocksCodes()){setNotice(capacityBlockMessage(),true);return}setBusy(true);setNotice('Generando…');post('GENERATE',{referencia:$('#referencia').value.trim()})};
+$('#btnCopy').onclick=async()=>{const code=state.created?.codigo||'';if(!code)return;try{await navigator.clipboard.writeText(code);setNotice('Código copiado.')}catch(e){setNotice('No fue posible copiar automáticamente.',true)}};
+document.querySelectorAll('[data-filter]').forEach(b=>{b.onclick=()=>{state.filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));render()}});
+$('#btnIssuedCodes').onclick=()=>$('#issuedCodesModal').classList.add('on');
+$('#btnCloseIssuedCodes').onclick=()=>$('#issuedCodesModal').classList.remove('on');
+$('#issuedCodesModal').addEventListener('click',e=>{if(e.target===$('#issuedCodesModal'))$('#issuedCodesModal').classList.remove('on')});
+$('#btnPrealta').onclick=openPrealta;
+$('#btnClosePrealta').onclick=closePrealta;
+$('#btnCancelPrealta').onclick=closePrealta;
+$('#preNombre').addEventListener('input',proposeVisible);
+$('#prePaterno').addEventListener('input',proposeVisible);
+$('#preVisible').addEventListener('input',()=>nombreVisibleManual=true);
+$('#prealtaForm').onsubmit=e=>{e.preventDefault();savePrealta()};
+window.addEventListener('message',event=>{
+ const m=event.data||{};if(m.source!==SOURCE_VELO)return;
+ if(m.type==='CONTEXT'){state.eo=m.payload?.eo||null;state.items=Array.isArray(m.payload?.items)?m.payload.items:[];normalizePricing(m.payload?.pricing||{});normalizePolicy(m.payload?.policy||{});state.capacidadUsuarios=m.payload?.capacidadUsuarios||null;state.policyLocked=true;render();setBusy(false);setPricingBusy(false);setNotice(capacityBlocksCodes()?capacityBlockMessage():'',capacityBlocksCodes());setPricingNotice('')}
+ if(m.type==='POLICY_SAVED'){normalizePolicy(m.payload?.policy||{});state.policyLocked=true;setPolicyBusy(false);renderPolicy();setPolicyNotice(m.payload?.mensaje||'Configuración guardada.')}
+ if(m.type==='PRICING_SAVED'){state.plans=Array.isArray(m.payload?.plans)?m.payload.plans:state.plans;state.selectedPlanIds=Array.isArray(m.payload?.selectedPlanIds)?m.payload.selectedPlanIds:state.selectedPlanIds;renderPlans();setPricingBusy(false);setPricingNotice(m.payload?.mensaje||'Planes actualizados.')}
+ if(m.type==='GENERATED'){state.created=m.payload?.codigo||null;if(state.created){$('#createdCode').textContent=state.created.codigo||'';$('#createdExpiry').textContent=`Válido hasta ${fmt(state.created.fechaVencimiento)}`;$('#created').classList.add('on');$('#referencia').value=''}state.items=Array.isArray(m.payload?.items)?m.payload.items:state.items;render();setBusy(false);setNotice('Código generado.')}
+ if(m.type==='UPDATED'){state.items=Array.isArray(m.payload?.items)?m.payload.items:state.items;render();setBusy(false);setNotice(m.payload?.mensaje||'Actualizado.')}
+ if(m.type==='PREALTA_SAVED'){state.prealtaBusy=false;$('#btnSavePrealta').disabled=false;if(m.payload?.ok===false){setPreFormNotice(m.payload?.mensaje||'No fue posible registrar al usuario.',true)}else{$('#prealtaModal').classList.remove('on');post('CLOSE_PREALTA');setPrealtaNotice(m.payload?.mensaje||'Usuario registrado.')}}
+ if(m.type==='ERROR'){setBusy(false);setPricingBusy(false);setPolicyBusy(false);state.prealtaBusy=false;$('#btnSavePrealta').disabled=false;const mensaje=m.payload?.mensaje||'No fue posible completar la operación.';setNotice(mensaje,true);setPricingNotice(mensaje,true);setPolicyNotice(mensaje,true);if($('#prealtaModal').classList.contains('on'))setPreFormNotice(mensaje,true)}
+});
+post('INIT');
+</script>
+</body>
+</html>
