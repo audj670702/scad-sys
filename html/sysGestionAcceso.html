@@ -144,7 +144,7 @@ button{cursor:pointer}
       <div class="title">
         <h1>Gestión de acceso</h1>
       </div>
-      <div class="version">v0.1.9</div>
+      <div class="version">v0.1.10</div>
     </div>
   </div>
 
@@ -267,6 +267,7 @@ let state={
   policy:{modoAcceso:'SIN_CONFIGURAR',accesoPricing:false,accesoCodigo:false},
   policyBusy:false,policyLocked:true,capacidadUsuarios:null,
   prealtaBusy:false,directEnabled:false,
+  // v0.1.10 · Acceso libre es decisión de la EO en cualquier plan (ya no depende de usuariosIlimitados).
   // v0.1.9 · Opciones que manda cada APP (si no las manda, todo queda como en v0.1.8).
   opciones:{planesDePago:true},terminos:{usuario:'usuario',usuarios:'usuarios'},codigoLocalizacion:''
 };
@@ -301,13 +302,13 @@ function capacityBlocksActivation(){const c=state.capacidadUsuarios||{},estado=S
 function capacityBlockMessage(){const c=state.capacidadUsuarios||{},estado=String(c.estadoCapacidadUsuarios||'SIN_CONFIGURAR');if(accessFreeActive())return'Los códigos de acceso quedan suspendidos mientras Acceso libre esté activo.';if(estado==='EXCEDENTE')return`No se pueden emitir códigos: excedente de ${Number(c.usuariosExcedentes)||0} usuario(s).`;if(estado==='LIMITE_ALCANZADO')return'No se pueden emitir códigos: límite de usuarios alcanzado.';return''}
 function syncCapacityControls(){
  const blocked=capacityBlocksCodes();$('#btnGenerate').disabled=state.busy||blocked;$('#referencia').disabled=blocked;$('#btnGenerate').title=blocked?capacityBlockMessage():'';
- $('#methodFree').disabled=state.policyLocked||!isContractFree();$('#optionFree').classList.toggle('locked',state.policyLocked||!isContractFree());
+ $('#methodFree').disabled=state.policyLocked;$('#optionFree').classList.toggle('locked',state.policyLocked);
  if(!state.policyLocked){const free=accessFreeActive();$('#methodPricing').disabled=free;$('#optionPlan').classList.toggle('locked',free);$('#methodCode').disabled=blocked;$('#optionCode').classList.toggle('locked',blocked)}
 }
 function setPolicyLocked(value){
- state.policyLocked=value===true;const free=accessFreeActive();$('#methodDirect').disabled=state.policyLocked;$('#methodPricing').disabled=state.policyLocked||free;$('#methodCode').disabled=state.policyLocked||capacityBlocksCodes();$('#methodFree').disabled=state.policyLocked||!isContractFree();
+ state.policyLocked=value===true;const free=accessFreeActive();$('#methodDirect').disabled=state.policyLocked;$('#methodPricing').disabled=state.policyLocked||free;$('#methodCode').disabled=state.policyLocked||capacityBlocksCodes();$('#methodFree').disabled=state.policyLocked;
  document.querySelectorAll('.registration-option').forEach(el=>el.classList.toggle('locked',state.policyLocked));
- $('#optionPlan').classList.toggle('locked',state.policyLocked||free);$('#optionCode').classList.toggle('locked',state.policyLocked||capacityBlocksCodes());$('#optionFree').classList.toggle('locked',state.policyLocked||!isContractFree());
+ $('#optionPlan').classList.toggle('locked',state.policyLocked||free);$('#optionCode').classList.toggle('locked',state.policyLocked||capacityBlocksCodes());$('#optionFree').classList.toggle('locked',state.policyLocked);
  $('#btnSavePolicy').disabled=state.policyLocked||state.policyBusy;$('#btnPolicyLock').textContent=state.policyLocked?'🔒':'🔓';
  $('#btnPolicyLock').title=state.policyLocked?'Desbloquear configuración':'Bloquear configuración';$('#btnPolicyLock').setAttribute('aria-label',$('#btnPolicyLock').title);syncCapacityControls();
 }
@@ -373,7 +374,7 @@ $('#btnPolicyLock').onclick=()=>{if(state.policyBusy)return;setPolicyLocked(!sta
 $('#methodDirect').onchange=()=>{if(state.policyLocked)return;state.directEnabled=$('#methodDirect').checked===true;renderPolicy()};
 $('#methodPricing').onchange=()=>{if(state.policyLocked||accessFreeActive())return;state.policy=policyFromControls();renderPolicy()};
 $('#methodCode').onchange=()=>{if(state.policyLocked||accessFreeActive())return;state.policy=policyFromControls();renderPolicy()};
-$('#methodFree').onchange=()=>{if(state.policyLocked||!isContractFree())return;state.policy=policyFromControls();renderPolicy()};
+$('#methodFree').onchange=()=>{if(state.policyLocked)return;state.policy=policyFromControls();renderPolicy()};
 $('#btnSavePolicy').onclick=()=>{if(state.policyBusy||state.policyLocked)return;state.policy=policyFromControls();setPolicyBusy(true);setPolicyNotice('Guardando…');post('SAVE_POLICY',{modoAcceso:state.policy.modoAcceso,accesoPricing:state.policy.accesoPricing,accesoCodigo:state.policy.accesoCodigo,accesoDirecto:state.directEnabled===true})};
 $('#btnSavePricing').onclick=()=>{if(state.pricingBusy)return;setPricingBusy(true);setPricingNotice('Guardando…');post('SAVE_PRICING',{planIds:state.selectedPlanIds})};
 $('#btnGenerate').onclick=()=>{if(state.busy||capacityBlocksCodes()){setNotice(capacityBlockMessage(),true);return}setBusy(true);setNotice('Generando…');post('GENERATE',{referencia:$('#referencia').value.trim()})};

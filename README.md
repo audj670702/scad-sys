@@ -7,17 +7,18 @@ Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada arch
 
 | Archivo | Destino en Wix |
 |---|---|
-| `backend/sys.web.js` v0.11.18 | `backend/sys.web.js` |
+| `backend/sys.web.js` v0.11.19 | `backend/sys.web.js` |
 
 EO, USR, política de acceso, códigos individuales, prealta y gestión de usuarios del Panel ADM-EO, para todas las APPs (NEXUS, GESTIÓN, LOT…). Cada APP llama las mismas funciones con su `app`.
 
 - **Cupo de usuarios:** sólo cuentan los USR activos. Asistencia SYS (`admSys`) no cuenta, salvo que sea también el ADM Principal (v0.11.18).
+- **Acceso libre (v0.11.19 / v0.1.10):** lo decide la EO en cualquier plan; no depende de `usuariosIlimitados`. El cupo (`limiteUsuarios`) sigue aplicando.
 
 ## Componentes HTML del Panel ADM-EO (compartidos)
 
 | Archivo | Componente en Wix |
 |---|---|
-| `html/sysGestionAcceso.html` v0.1.9 | `#htmlGestionAcceso` |
+| `html/sysGestionAcceso.html` v0.1.10 | `#htmlGestionAcceso` |
 | `html/sysGestionUsuarios.html` v0.4.10 | `#htmlGestionUsuarios` |
 
 Los usan NEXUS y LOT. Desde v0.1.9 / v0.4.10 cada APP puede mandar en `CONTEXT`: `opciones.planesDePago:false` (oculta Plan de pago), `terminos` (`usuario`/`usuarios`, p. ej. jugador/jugadores) y, en Gestión de acceso, `codigoLocalizacion` (lo muestra para compartirlo). Si no los manda, se ven igual que antes.

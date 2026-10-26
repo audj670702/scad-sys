@@ -1,5 +1,7 @@
 // =====================================================
-// backend/sys.web.js · v0.11.18
+// backend/sys.web.js · v0.11.19
+// v0.11.19: Acceso libre es decisión de la EO en cualquier plan: sysSaveEOAccessPolicy ya no
+//          exige usuariosIlimitados para modoAcceso LIBRE. El cupo de usuarios sigue aplicando.
 // v0.11.18: Asistencia SYS (admSys) no ocupa cupo de usuarios en ninguna APP:
 //          es acceso maestro y de apoyo silencioso. Si la misma cuenta es
 //          también ADM Principal, sí cuenta (es el titular).
@@ -2393,17 +2395,8 @@ export const sysSaveEOAccessPolicy = webMethod(
         const usuariosIlimitados =
             context.eo?.usuariosIlimitados === true;
 
-        if (
-            modo === "LIBRE" &&
-            !usuariosIlimitados
-        ) {
-            return {
-                ok: false,
-                code: "FREE_ACCESS_NOT_CONTRACTED",
-                mensaje:
-                    "Acceso libre no está autorizado para esta EO. La modalidad contractual es Limitado."
-            };
-        }
+        // v0.11.19: Acceso libre es decisión de la EO en cualquier plan.
+        // No depende de usuariosIlimitados; el cupo (limiteUsuarios) sigue aplicando.
 
         if (
             usuariosIlimitados &&
