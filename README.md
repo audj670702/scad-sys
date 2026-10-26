@@ -13,11 +13,20 @@ EO, USR, política de acceso, códigos individuales, prealta y gestión de usuar
 
 - **Cupo de usuarios:** sólo cuentan los USR activos. Asistencia SYS (`admSys`) no cuenta, salvo que sea también el ADM Principal (v0.11.18).
 
+## Componentes HTML del Panel ADM-EO (compartidos)
+
+| Archivo | Componente en Wix |
+|---|---|
+| `html/sysGestionAcceso.html` v0.1.9 | `#htmlGestionAcceso` |
+| `html/sysGestionUsuarios.html` v0.4.10 | `#htmlGestionUsuarios` |
+
+Los usan NEXUS y LOT. Desde v0.1.9 / v0.4.10 cada APP puede mandar en `CONTEXT`: `opciones.planesDePago:false` (oculta Plan de pago), `terminos` (`usuario`/`usuarios`, p. ej. jugador/jugadores) y, en Gestión de acceso, `codigoLocalizacion` (lo muestra para compartirlo). Si no los manda, se ven igual que antes.
+
 ## Módulo comercial (Wix Pricing Plans)
 
 | Archivo | Destino en Wix |
 |---|---|
-| `backend/sysComercialCore.js` v1.4 | `backend/sysComercialCore.js` |
+| `backend/sysComercialCore.js` v1.5 | `backend/sysComercialCore.js` |
 | `backend/sysComercial.js` v1.0 | `backend/sysComercial.js` |
 
 Normaliza para cualquier APP el modelo comercial que REDES ya usa en producción.

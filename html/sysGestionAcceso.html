@@ -27,6 +27,8 @@ button{cursor:pointer}
 .capacity-line b{color:var(--primary);font-size:11px}
 .capacity-line.warning b{color:var(--amber)}
 .capacity-line.blocked b{color:var(--red)}
+.locator{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 8px;font-size:10px;color:var(--muted)}.locator.on{display:flex}.locator b{font-size:15px;letter-spacing:.08em;color:var(--primary)}
+.hidden-by-app{display:none!important}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .section-title-main{display:flex;align-items:center;gap:6px;min-width:0}
@@ -142,10 +144,11 @@ button{cursor:pointer}
       <div class="title">
         <h1>Gestión de acceso</h1>
       </div>
-      <div class="version">v0.1.8</div>
+      <div class="version">v0.1.9</div>
     </div>
   </div>
 
+  <div id="locatorLine" class="locator"><span id="locatorLabel">Código de la empresa:</span><b id="locatorCode"></b><button class="btn btn-light" id="btnCopyLocator" type="button" style="width:auto">Copiar</button></div>
   <div id="capacityLine" class="capacity-line">
     <span>Modalidad: <b>—</b></span>
     <span>Activos: <b>—</b></span>
@@ -263,7 +266,9 @@ let state={
   plans:[],selectedPlanIds:[],
   policy:{modoAcceso:'SIN_CONFIGURAR',accesoPricing:false,accesoCodigo:false},
   policyBusy:false,policyLocked:true,capacidadUsuarios:null,
-  prealtaBusy:false,directEnabled:false
+  prealtaBusy:false,directEnabled:false,
+  // v0.1.9 · Opciones que manda cada APP (si no las manda, todo queda como en v0.1.8).
+  opciones:{planesDePago:true},terminos:{usuario:'usuario',usuarios:'usuarios'},codigoLocalizacion:''
 };
 let nombreVisibleManual=false;
 
@@ -334,8 +339,15 @@ function renderMatches(value=''){
  box.innerHTML=matches.length?matches.map(plan=>`<button class="match" type="button" data-select-plan="${esc(String(plan.id||''))}">${esc(plan.name||'Plan')}</button>`).join(''):'<div class="empty">Sin coincidencias.</div>';box.classList.add('on');
  document.querySelectorAll('[data-select-plan]').forEach(btn=>{btn.onclick=()=>{const id=btn.dataset.selectPlan;if(id&&!state.selectedPlanIds.includes(id))state.selectedPlanIds.push(id);$('#planSearch').value='';box.classList.remove('on');box.innerHTML='';renderPlans()}})
 }
+function applyAppOptions(){
+ const sinPlanes=state.opciones.planesDePago===false;
+ $('#optionPlan').classList.toggle('hidden-by-app',sinPlanes);$('#pricingCard').classList.toggle('hidden-by-app',sinPlanes);
+ const t=state.terminos;$('#btnPrealta').textContent='Registrar '+t.usuario;$('#prealtaModal .modal-head h2').textContent='Registrar '+t.usuario;
+ $('.prealta-copy').textContent='Registra previamente a un '+t.usuario+' en esta EO. El correo permitirá vincular su cuenta cuando inicie sesión por primera vez.';
+ const code=String(state.codigoLocalizacion||'');$('#locatorLine').classList.toggle('on',!!code);$('#locatorCode').textContent=code;
+}
 function render(){
- renderPolicy();renderPlans();renderCapacity();
+ applyAppOptions();renderPolicy();renderPlans();renderCapacity();
  const items=state.filter==='TODOS'?state.items:state.items.filter(x=>x.estado===state.filter);
  $('#list').innerHTML=items.length?items.map(x=>`<div class="row"><div class="row-main"><div class="row-head"><span class="row-code">${esc(x.codigo)}</span><span class="badge ${String(x.estado||'').toLowerCase()}">${esc(x.estado)}</span></div><div class="meta">${x.referencia?esc(x.referencia)+' · ':''}Alta ${fmt(x.fechaAlta)} · Vence ${fmt(x.fechaVencimiento)}${x.fechaUso?' · Usado '+fmt(x.fechaUso):''}</div></div>${x.estado==='DISPONIBLE'?`<button class="btn btn-danger" data-revoke="${esc(x.id)}">Revocar</button>`:''}</div>`).join(''):'<div class="empty">No hay códigos en este estado.</div>';
  document.querySelectorAll('[data-revoke]').forEach(b=>{b.onclick=()=>{if(state.busy)return;if(confirm('¿Revocar este código?'))post('REVOKE',{id:b.dataset.revoke})}})
@@ -365,6 +377,7 @@ $('#methodFree').onchange=()=>{if(state.policyLocked||!isContractFree())return;s
 $('#btnSavePolicy').onclick=()=>{if(state.policyBusy||state.policyLocked)return;state.policy=policyFromControls();setPolicyBusy(true);setPolicyNotice('Guardando…');post('SAVE_POLICY',{modoAcceso:state.policy.modoAcceso,accesoPricing:state.policy.accesoPricing,accesoCodigo:state.policy.accesoCodigo,accesoDirecto:state.directEnabled===true})};
 $('#btnSavePricing').onclick=()=>{if(state.pricingBusy)return;setPricingBusy(true);setPricingNotice('Guardando…');post('SAVE_PRICING',{planIds:state.selectedPlanIds})};
 $('#btnGenerate').onclick=()=>{if(state.busy||capacityBlocksCodes()){setNotice(capacityBlockMessage(),true);return}setBusy(true);setNotice('Generando…');post('GENERATE',{referencia:$('#referencia').value.trim()})};
+$('#btnCopyLocator').onclick=async()=>{try{await navigator.clipboard.writeText(state.codigoLocalizacion||'');setNotice('Código de la empresa copiado.')}catch(e){setNotice('No fue posible copiar automáticamente.',true)}};
 $('#btnCopy').onclick=async()=>{const code=state.created?.codigo||'';if(!code)return;try{await navigator.clipboard.writeText(code);setNotice('Código copiado.')}catch(e){setNotice('No fue posible copiar automáticamente.',true)}};
 document.querySelectorAll('[data-filter]').forEach(b=>{b.onclick=()=>{state.filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('on',x===b));render()}});
 $('#btnIssuedCodes').onclick=()=>$('#issuedCodesModal').classList.add('on');
@@ -379,7 +392,7 @@ $('#preVisible').addEventListener('input',()=>nombreVisibleManual=true);
 $('#prealtaForm').onsubmit=e=>{e.preventDefault();savePrealta()};
 window.addEventListener('message',event=>{
  const m=event.data||{};if(m.source!==SOURCE_VELO)return;
- if(m.type==='CONTEXT'){state.eo=m.payload?.eo||null;state.items=Array.isArray(m.payload?.items)?m.payload.items:[];normalizePricing(m.payload?.pricing||{});normalizePolicy(m.payload?.policy||{});state.capacidadUsuarios=m.payload?.capacidadUsuarios||null;state.policyLocked=true;render();setBusy(false);setPricingBusy(false);setNotice(capacityBlocksCodes()?capacityBlockMessage():'',capacityBlocksCodes());setPricingNotice('')}
+ if(m.type==='CONTEXT'){state.eo=m.payload?.eo||null;state.items=Array.isArray(m.payload?.items)?m.payload.items:[];normalizePricing(m.payload?.pricing||{});normalizePolicy(m.payload?.policy||{});state.capacidadUsuarios=m.payload?.capacidadUsuarios||null;state.opciones={planesDePago:m.payload?.opciones?.planesDePago!==false};state.terminos={usuario:String(m.payload?.terminos?.usuario||'usuario'),usuarios:String(m.payload?.terminos?.usuarios||'usuarios')};state.codigoLocalizacion=String(m.payload?.codigoLocalizacion||'');state.policyLocked=true;render();setBusy(false);setPricingBusy(false);setNotice(capacityBlocksCodes()?capacityBlockMessage():'',capacityBlocksCodes());setPricingNotice('')}
  if(m.type==='POLICY_SAVED'){normalizePolicy(m.payload?.policy||{});state.policyLocked=true;setPolicyBusy(false);renderPolicy();setPolicyNotice(m.payload?.mensaje||'Configuración guardada.')}
  if(m.type==='PRICING_SAVED'){state.plans=Array.isArray(m.payload?.plans)?m.payload.plans:state.plans;state.selectedPlanIds=Array.isArray(m.payload?.selectedPlanIds)?m.payload.selectedPlanIds:state.selectedPlanIds;renderPlans();setPricingBusy(false);setPricingNotice(m.payload?.mensaje||'Planes actualizados.')}
  if(m.type==='GENERATED'){state.created=m.payload?.codigo||null;if(state.created){$('#createdCode').textContent=state.created.codigo||'';$('#createdExpiry').textContent=`Válido hasta ${fmt(state.created.fechaVencimiento)}`;$('#created').classList.add('on');$('#referencia').value=''}state.items=Array.isArray(m.payload?.items)?m.payload.items:state.items;render();setBusy(false);setNotice('Código generado.')}

@@ -32,6 +32,7 @@ test('registro por autoservicio: USR titular, Asistencia SYS como admSys y EO co
   assert.equal(r.eo.codigoContexto, 'EO008-LOT-SALONFIEST');
   assert.equal(r.eo.accesoPricing, false, 'los USR no pagan: política de SYS sin Pricing');
   assert.deepEqual(r.eo.pricingPlanIds, []);
+  assert.match(r.eo.codigoAcceso, /^[A-HJ-NP-Z2-9]{8}$/, 'código de localización para que sus USR la encuentren');
   assert.equal(r.eo.modoAcceso, 'CONTROLADO'); assert.equal(r.eo.accesoCodigo, true); assert.equal(r.eo.accesoDirecto, true);
   assert.equal(r.eo.admPrincipal, r.usr._id);
   assert.equal(r.usr.codigoUSR, 'USR0042');

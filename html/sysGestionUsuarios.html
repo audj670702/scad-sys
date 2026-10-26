@@ -119,6 +119,9 @@ button{cursor:pointer}
  .role{padding:6px 2px}
 }
 .role-label-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 10px}.role-label-grid label{font-size:10px;font-weight:800;color:var(--primary)}.role-label-grid input{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:7px;padding:8px;color:var(--text);font-size:11px;font-weight:500}
+.hidden-by-app{display:none!important}
+.no-plan .row{grid-template-columns:minmax(270px,1fr) 150px 72px 72px 70px}.no-plan .plan-col{display:none}.no-plan .diagnostic{grid-template-columns:repeat(2,1fr)}
+@media(max-width:650px){.no-plan .row{grid-template-columns:minmax(0,1fr) auto}}
 .labels-dialog{width:min(100%,440px);margin-top:9vh}.labels-intro{font-size:10px;line-height:1.45;color:var(--muted);margin:0 0 12px}
 </style>
 </head>
@@ -128,9 +131,9 @@ button{cursor:pointer}
     <div class="module-icon" aria-hidden="true">👥</div>
     <div class="top">
       <div class="title">
-        <h1>Gestión de usuarios</h1>
+        <h1 id="moduleTitle">Gestión de usuarios</h1>
       </div>
-      <div class="version">v0.4.9</div>
+      <div class="version">v0.4.10</div>
     </div>
   </div>
 
@@ -144,7 +147,7 @@ button{cursor:pointer}
     <div><button class="sort active asc" data-sort="usuario">Usuario</button></div>
     <div><button class="sort" data-sort="roles">Roles</button></div>
     <div><button class="sort" data-sort="activo">Activo</button></div>
-    <div><button class="sort" data-sort="plan">Plan</button></div>
+    <div class="plan-col"><button class="sort" data-sort="plan">Plan</button></div>
     <div><button class="sort" data-sort="codigo">Código</button></div>
     <div></div>
   </div>
@@ -175,7 +178,7 @@ button{cursor:pointer}
       </div>
 
       <div class="diagnostic">
-        <div class="diag"><b id="mPr">0</b><span>Pr · Plan</span></div>
+        <div class="diag plan-col"><b id="mPr">0</b><span>Pr · Plan</span></div>
         <div class="diag"><b id="mCo">0</b><span>Co · Código</span></div>
         <div class="diag"><b id="mUs">0</b><span>Us · Activo</span></div>
       </div>
@@ -271,6 +274,8 @@ const SOURCE='SCAD_PAEO_USERS';
 const SOURCE_VELO='SCAD_PAEO_USERS_VELO';
 const $=s=>document.querySelector(s);
 
+// v0.4.10 · opciones y términos que manda cada APP (por omisión, como v0.4.9).
+let appOpts={planesDePago:true},terminos={usuario:'usuario',usuarios:'usuarios'};
 let state={eo:null,items:[],selected:null,busy:false,currentAdmin:null,pendingSave:null,capacidadUsuarios:null,sort:{key:'usuario',dir:'asc'},rolesConfigurables:['A','B','C'],etiquetasRoles:{},rolesDisponibles:false};
 
 function post(action,payload={}){
@@ -367,13 +372,13 @@ function render(){
   summary.classList.toggle('blocked',estado==='LIMITE_ALCANZADO'||estado==='EXCEDENTE');
 
   if(libre){
-    summary.textContent=`${items.length} ${items.length===1?'usuario':'usuarios'} · ${activos} activos · Modalidad libre`;
+    summary.textContent=`${items.length} ${items.length===1?terminos.usuario:terminos.usuarios} · ${activos} activos · Modalidad libre`;
   }else{
     const limite=Number.isInteger(c.limiteUsuarios)?c.limiteUsuarios:'—';
     const disponibles=Number.isInteger(c.usuariosDisponibles)?c.usuariosDisponibles:'—';
     const excedentes=Number.isInteger(c.usuariosExcedentes)?c.usuariosExcedentes:0;
     const estadoTexto=estado==='PROXIMO_AL_LIMITE'?'Próximo al límite':estado==='LIMITE_ALCANZADO'?'Límite alcanzado':estado==='EXCEDENTE'?`Excedente: ${excedentes}`:'Disponible';
-    summary.textContent=`${items.length} ${items.length===1?'usuario':'usuarios'} · Activos ${activos}/${limite} · ${excedentes>0?`Excedente ${excedentes}`:`Disponibles ${disponibles}`} · ${estadoTexto}`;
+    summary.textContent=`${items.length} ${items.length===1?terminos.usuario:terminos.usuarios} · Activos ${activos}/${limite} · ${excedentes>0?`Excedente ${excedentes}`:`Disponibles ${disponibles}`} · ${estadoTexto}`;
   }
 
   $('#list').innerHTML=items.length?items.map(x=>`
@@ -388,7 +393,7 @@ function render(){
       </div>
       <div class="state">${renderRoles(x)}</div>
       <div class="state">${badge(x.activo)}</div>
-      <div class="state">${badge(x.activoPricing)}</div>
+      <div class="state plan-col">${badge(x.activoPricing)}</div>
       <div class="state">${badge(x.activoCodigo)}</div>
       <button class="btn" data-open="${esc(x.id)}">Abrir</button>
     </div>`).join('')
@@ -593,6 +598,11 @@ window.addEventListener('message',event=>{
     state.rolesConfigurables=Array.isArray(m.payload?.rolesConfigurables)?m.payload.rolesConfigurables:['A','B','C'];
     state.etiquetasRoles=m.payload?.etiquetasRoles||{};
     state.rolesDisponibles=m.payload?.rolesDisponibles===true;
+    appOpts={planesDePago:m.payload?.opciones?.planesDePago!==false};
+    terminos={usuario:String(m.payload?.terminos?.usuario||'usuario'),usuarios:String(m.payload?.terminos?.usuarios||'usuarios')};
+    document.body.classList.toggle('no-plan',appOpts.planesDePago===false);
+    $('#moduleTitle').textContent='Gestión de '+terminos.usuarios;
+    $('#search').placeholder='Buscar '+terminos.usuario+' por nombre o correo…';
     $('#btnSaveLabels').disabled=!state.rolesDisponibles;
     $('#labelsNotice').textContent=state.rolesDisponibles?'':(m.payload?.errorRoles||'No se pudo cargar la configuración de roles.');
     renderRoleConfiguration();

@@ -1,7 +1,10 @@
 /* ==========================================================
    TIPO:      BACKEND (módulo compartido SYS)
    ARCHIVO:   sysComercialCore.js  →  en Wix: backend/sysComercialCore.js
-   VERSIÓN:   v1.4 · 2026-10-25
+   VERSIÓN:   v1.5 · 2026-10-25
+   CAMBIOS v1.5: el registro asigna el Código de localización de la EO
+              (SCaD_EO.codigoAcceso), con el que sus USR la encuentran en el
+              ingreso SYS. Antes quedaba vacío y nadie podía localizarla.
    CAMBIOS v1.4: la EO se paga por su titular (admPrincipal): toda EO de la
               APP opera si su titular tiene un plan vigente; ya no hay cortesía
               ni se usa SCaD_EO.accesoPricing, que en SYS es la política de
@@ -286,7 +289,8 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
       nombre, nombreVisible: nombre, activo: true, localizable: false,
       // Política de acceso de USR (SYS): controlado por código y registro directo; los USR no pagan.
       modoAcceso: 'CONTROLADO', accesoPricing: false, pricingPlanIds: [],
-      accesoCodigo: true, accesoDirecto: true, codigoAcceso: '',
+      accesoCodigo: true, accesoDirecto: true,
+      codigoAcceso: await codigoLocalizacionLibre(), // CÓDIGO DE LOCALIZACIÓN (no autoriza: lo hace el código individual)
       ...limitesDe(nivelDe(planes)),
       carpetaAvataresId: '', carpetaEvidenciasId: '',
       admPrincipal: usr._id, admSys, fechaAlta: fecha, fechaBaja: null, fechaActualizacion: fecha
@@ -307,6 +311,18 @@ export function crearComercial({ cfg, data, listarOrdenes, ahora = () => new Dat
       activoPricing: !!p.activoPricing, fechaAlta: p.ahora, fechaBaja: null,
       fechaActualizacion: p.ahora, ultimaVerificacionAcceso: p.memberId ? p.ahora : null
     };
+  }
+
+  /** Código de localización único (8 caracteres, sin 0/O/1/I para dictarlo sin errores). */
+  async function codigoLocalizacionLibre() {
+    const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (let i = 0; i < 20; i++) {
+      let c = '';
+      for (let j = 0; j < 8; j++) c += ABC[Math.floor(Math.random() * ABC.length)];
+      const r = await data.query(COL.eo).eq('codigoAcceso', c).limit(1).find(OPT);
+      if (!r.items.length) return c;
+    }
+    throw falla('DATOS', 'No se pudo generar el código de localización. Intenta de nuevo.');
   }
 
   async function siguienteCodigo(col, campo, patron, prefijo, digitos) {
