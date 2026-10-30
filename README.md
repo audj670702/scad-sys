@@ -78,15 +78,3 @@ Requiere los paquetes `@wix/pricing-plans` y `@wix/essentials` en el sitio, los 
 ## Seguridad
 
 Repositorio privado. No subir claves ni secretos. La identidad siempre se obtiene en el backend, desde la sesión de Wix o el token SYS verificado, nunca del navegador.
-
-## TV DIGITAL · Catálogo público para monitores (2026-10-30)
-
-| Fuente | Destino en Wix |
-|---|---|
-| `backend/http-functions.js` | `backend/http-functions.js` (integrar `get_tvdCanalesPublicos` sin sobrescribir otras funciones) |
-
-- Endpoint publicado: `https://www.scad.mx/_functions/tvdCanalesPublicos`.
-- Lectura pública deliberada de solo **canales activos** CH01 y CH02 (VPS HLS), CH03+ (virtual YouTube). Proyección explícita: código, nombre, tipo, URL de señal o playlist, espacio y orden. **No** publica credenciales VPS, claves RTMPS ni registros administrativos.
-- CH00 es exclusivamente propio de cada EO y se configura en cada app, nunca en Panel TV Digital.
-- El monitor de CFCX en `audj670702/cfcx` consume este endpoint, recarga cada 2 minutos y mantiene un respaldo local de canales mientras se publica la función.
-- Este repositorio contiene **código fuente de referencia**, no implica instalación automática en Wix Studio. Publicar el archivo en SCaD para activar sincronización en vivo. Si el sitio ya tiene `backend/http-functions.js`, incorporar solamente los nuevos imports/const/función.
