@@ -1,5 +1,6 @@
 // =====================================================
-// backend/sys.web.js · v0.11.19
+// backend/sys.web.js · v0.11.20
+// v0.11.20: Sincronización funcional TVD_USR por EO y conteo de cupo TVD.
 // v0.11.19: Acceso libre es decisión de la EO en cualquier plan: sysSaveEOAccessPolicy ya no
 //          exige usuariosIlimitados para modoAcceso LIBRE. El cupo de usuarios sigue aplicando.
 // v0.11.18: Asistencia SYS (admSys) no ocupa cupo de usuarios en ninguna APP:
@@ -783,6 +784,9 @@ export const sysSaveEO = webMethod(
                     }
                 );
 
+            const tvdSync = await syncTvdPrincipal(saved);
+            if (tvdSync) return tvdSync;
+
             return {
                 ok: true,
                 mensaje:
@@ -996,6 +1000,9 @@ const item = {
                     }
                 );
 
+            const tvdSync = await syncTvdPrincipal(linked);
+            if (tvdSync) return tvdSync;
+
             const eo =
                 mapEO(linked);
 
@@ -1142,6 +1149,9 @@ export const sysSetEOAdmPrincipal = webMethod(
                     suppressAuth: true
                 }
             );
+
+        const tvdSync = await syncTvdPrincipal(saved);
+        if (tvdSync) return tvdSync;
 
         const eo =
             mapEO(saved);
@@ -1341,6 +1351,9 @@ export const sysSetEOActive = webMethod(
                     suppressAuth: true
                 }
             );
+
+        const tvdSync = await syncTvdPrincipal(saved);
+        if (tvdSync) return tvdSync;
 
         return {
             ok: true,
@@ -4657,6 +4670,78 @@ function normalizeRequiredLimit(value) {
     return number;
 }
 
+// TVD: SCaD_EO.admPrincipal es la fuente de titularidad; nunca modifica identidades SYS.
+// En esta etapa ADM en TVD_USR está reservado al titular. Los demás roles se conservan.
+async function syncTvdPrincipal(eo) {
+    if (token(eo?.app, 30) !== "TVD") return null;
+    const eoId = clean(eo?._id);
+    try {
+        if (!eoId) throw new Error("EO TVD sin identificador.");
+        // Leer el estado persistido, no confiar en el objeto enviado por el navegador.
+        const current = await wixData.get(CMS_EO, eoId, { suppressAuth: true, consistentRead: true });
+        if (token(current?.app, 30) !== "TVD") throw new Error("APP de EO no válida.");
+        const usrId = referenceId(current.admPrincipal);
+        if (!usrId) throw new Error("EO TVD sin ADM Principal.");
+        const usr = await wixData.get(CMS_USR, usrId, { suppressAuth: true, consistentRead: true });
+        if (!usr?._id) throw new Error("Identidad del ADM Principal no localizada.");
+        const opts = { suppressAuth: true, consistentRead: true };
+        let page = await wixData.query("TVD_USR").eq("eo", eoId).limit(1000).find(opts);
+        const rows = [...page.items];
+        while (page.hasNext()) {
+            page = await page.next();
+            rows.push(...page.items);
+        }
+        const matches = rows.filter(row => referenceId(row.usr) === usrId);
+        if (matches.length > 1) throw new Error("Registros TVD_USR duplicados para el titular. Requieren revisión.");
+        const now = new Date();
+        // Primero retirar ADM a titulares anteriores; no tocar otros contextos ni roles auxiliares.
+        for (const row of rows) {
+            if (referenceId(row.usr) === usrId) continue;
+            const roles = Array.isArray(row.roles) ? row.roles : [];
+            if (!roles.includes("ADM")) continue;
+            const retained = [...new Set(["USU", ...roles.filter(role => role !== "ADM")])];
+            const conservaOtroRol = retained.some(role => role !== "USU");
+            await wixData.update("TVD_USR", {
+                ...row, roles: retained,
+                activo: conservaOtroRol && row.activo === true,
+                fechaBaja: conservaOtroRol && row.activo === true ? null : (row.fechaBaja || now)
+            }, { suppressAuth: true });
+        }
+        const row = matches[0];
+        const roles = [...new Set(["USU", "ADM", ...(Array.isArray(row?.roles) ? row.roles : [])])];
+        const activo = current.activo === true;
+        if (row) {
+            if (row.activo !== activo || !Array.isArray(row.roles) || roles.length !== row.roles.length ||
+                roles.some(role => !row.roles.includes(role)) || (activo && row.fechaBaja) ||
+                (!activo && !row.fechaBaja)) {
+                await wixData.update("TVD_USR", {
+                    ...row, roles, activo,
+                    fechaBaja: activo ? null : (row.fechaBaja || now)
+                }, { suppressAuth: true });
+            }
+        } else {
+            await wixData.insert("TVD_USR", {
+                title: clean(current.codigoEO) + " · " + (clean(usr.codigoUSR) || usrId),
+                eo: eoId, usr: usrId, roles, activo,
+                fechaAlta: now, fechaBaja: activo ? null : now
+            }, { suppressAuth: true });
+        }
+        // Confirmar la titularidad y persistencia; una edición posterior requiere repetir la operación.
+        const latest = await wixData.get(CMS_EO, eoId, opts);
+        if (referenceId(latest.admPrincipal) !== usrId || latest.activo !== current.activo)
+            throw new Error("La EO cambió durante la sincronización. Guarda nuevamente.");
+        const check = await wixData.query("TVD_USR").eq("eo", eoId).hasSome("roles", ["ADM"]).limit(2).find(opts);
+        if (check.items.length !== 1 || referenceId(check.items[0].usr) !== usrId ||
+            check.items[0].activo !== activo || !check.items[0].roles.includes("USU"))
+            throw new Error("No se confirmó la persistencia del ADM Principal TVD.");
+        return null;
+    } catch (error) {
+        console.error("SYS TVD_USR | sincronización pendiente", eoId, error);
+        return { ok: false, code: "TVD_USR_SYNC_PENDING", eoPersistida: true, eo: mapEO(eo),
+            mensaje: "La EO se guardó en SYS, pero la sincronización de TVD_USR quedó pendiente. Vuelve a guardar la EO existente. " + clean(error?.message) };
+    }
+}
+
 async function getEOActiveUsage(eo) {
 
     const app = token(eo?.app, 30);
@@ -4674,12 +4759,11 @@ async function getEOActiveUsage(eo) {
     const admSysId = referenceId(eo?.admSys);
     const excluirAdmSys =
         !!admSysId && admSysId !== referenceId(eo?.admPrincipal);
-    let consultaUsuarios = wixData.query(CMS_USR)
-        .eq("app", app)
-        .eq("enteOperador", codigoContexto)
-        .eq("activo", true);
+    let consultaUsuarios = app === "TVD"
+        ? wixData.query("TVD_USR").eq("eo", clean(eo._id)).eq("activo", true)
+        : wixData.query(CMS_USR).eq("app", app).eq("enteOperador", codigoContexto).eq("activo", true);
     if (excluirAdmSys) {
-        consultaUsuarios = consultaUsuarios.ne("_id", admSysId);
+        consultaUsuarios = consultaUsuarios.ne(app === "TVD" ? "usr" : "_id", admSysId);
     }
     const [usuariosActivos, documentosActivos] =
         await Promise.all([
