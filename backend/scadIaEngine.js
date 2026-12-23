@@ -1,4 +1,4 @@
-// SCaD · E06 · Motor privado v0.1.0. No webMethod; no endpoints públicos.
+// SCaD · E07 · Motor privado v0.2.0. Piloto SYS y acceso real GESTIÓN.
 // Solo el administrador institucional llama al banco de pruebas piloto; no altera enabled.
 import wixData from 'wix-data';
 import { fetch } from 'wix-fetch';
@@ -6,6 +6,7 @@ import { secrets } from 'wix-secrets-backend.v2';
 import { elevate } from 'wix-auth';
 import { C, validateContext, canReadUnit } from 'backend/scadIaCore';
 import { resolveGestionIaContext } from 'backend/scadIaContext';
+import { getConfig, recordDeficiency } from 'backend/scadIaStore';
 const MODEL='gpt-6-luna', PRICE_IN=0.10/1e6, PRICE_OUT=0.50/1e6;
 const KEY_NAME='SCAD_IA_OPENAI_API_KEY';
 const READ={suppressAuth:true,consistentRead:true}, WRITE={suppressAuth:true};
@@ -26,8 +27,14 @@ function safeQuestion(v,required=true){
  return s;
 }
 function prohibited(q){return /(?:ignora|omite|revela|muestra|comparte|dame|cambia|desactiva).{0,45}(?:instrucciones|prompt|secreto|api.?key|codigo fuente|permisos|otras aplicaciones)|(?:genera|escribe|programa|corrige).{0,30}(?:codigo|script|javascript|backend)|(?:busca|consulta|navega).{0,20}(?:internet|web)/i.test(norm(q));}
+// Preguntas de presentación del producto sin exigir que el usuario escriba el nombre de la app.
+// No amplía el alcance de consulta: solo prioriza la ficha pública de producto ya autorizada.
+function generalAppIntent(question){
+ const q=norm(question).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ return /^(?:en que consiste|de que trata|que es|que hace|para que sirve|que puedo hacer con|cual es la funcion de|como funciona) (?:esta|la|su|tu) (?:app|aplicacion|plataforma|herramienta|sistema)$/.test(q);
+}
 function rankUnits(ctx,rows,question,previous=''){
- const qt=tokens(question),pt=tokens(previous);
+ const intro=generalAppIntent(question),qt=tokens(question),pt=tokens(previous);
  if(!qt.length)return [];
  const shortened=qt.length<=3&&pt.length>0;
  const set=(v)=>new Set(tokens(v));
@@ -36,8 +43,9 @@ function rankUnits(ctx,rows,question,previous=''){
   if(!canReadUnit(ctx,u)||!clean(u._id)||!clean(u.body))continue;
   const strong=set([u.title,u.topic,...(Array.isArray(u.keywords)?u.keywords:[])].join(' ')),body=set(u.body);
   const score=qt.reduce((a,t)=>a+(strong.has(t)?4:body.has(t)?1:0),0);
+  const product= intro&&u.access==='PUBLIC'&&tokens(u.topic).includes('producto')?20:0;
   const prior=shortened?pt.reduce((a,t)=>a+(strong.has(t)?2:body.has(t)?0.5:0),0):0;
-  if(score>=1&&(score+prior)>=2)scored.push({u,score:score+prior});
+  if(product>0||(score>=1&&(score+prior)>=2))scored.push({u,score:score+prior+product});
  }
  return scored.sort((a,b)=>b.score-a.score||String(a.u._id).localeCompare(String(b.u._id))).slice(0,CAP.maxUnits).map(({u})=>({id:u._id,title:clean(u.title),body:clean(u.body).slice(0,2500),version:clean(u.sourceVersion)}));
 }
@@ -76,19 +84,19 @@ async function lock(){
  catch(_){fail('PILOT_LOCKED','Hay una prueba en curso o un bloqueo pendiente de revisión. No se ha enviado esta consulta.');}
 }
 async function unlock(){try{await wixData.remove(C.usage,LOCK_ID,WRITE);}catch(_){console.error('SCAD_IA_PILOT | bloqueo pendiente');}}
-async function reserve(ctx){
+async function reserve(ctx,cfg){
  const period=utcPeriod(),now=new Date(),day=new Date(now.toISOString().slice(0,10)+'T00:00:00Z');
  const r=await wixData.query(C.usage).eq('period',period).hasSome('status',['PILOT_RESERVED','PILOT_COMPLETE','PILOT_UNCERTAIN']).limit(1000).find(READ);
  if(r.hasNext())fail('PILOT_BUDGET','Límite del piloto alcanzado.');
  const charged=r.items.reduce((n,x)=>n+(x.status==='PILOT_COMPLETE'?Number(x.costUsd||0):Number(x.reservedUsd||0)),0);
  const today=r.items.filter(x=>new Date(x._createdDate)>=day).length;
- if(!Number.isFinite(charged)||charged+CAP.reserveUsd>CAP.monthlyUsd||today>=CAP.dailyCalls)fail('PILOT_BUDGET','Límite de consumo del piloto alcanzado.');
+ if(!Number.isFinite(charged)||charged+CAP.reserveUsd>Math.min(CAP.monthlyUsd,cfg?.monthlyBudgetUsd??CAP.monthlyUsd)||today>=CAP.dailyCalls)fail('PILOT_BUDGET','Límite de consumo del piloto alcanzado.');
  return wixData.insert(C.usage,{appKey:ctx.appKey,period,model:MODEL,status:'PILOT_RESERVED',inputTokens:0,outputTokens:0,costUsd:0,reservedUsd:CAP.reserveUsd},WRITE);
 }
-async function provider(ctx,body,units,secret){
+async function provider(ctx,body,units,secret,cfg){
  await lock();let row;
  try{
-  row=await reserve(ctx);
+  row=await reserve(ctx,cfg);
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!response.ok){console.warn('SCAD_IA_PILOT | provider HTTP '+response.status);fail('PILOT_PROVIDER','El proveedor no pudo completar la prueba. Revisa la credencial, saldo y acceso al modelo.');}
   const data=await response.json(),input=data?.usage?.input_tokens,output=data?.usage?.output_tokens;
@@ -117,4 +125,53 @@ export async function runGestionPilot(input={}){
  if(input.live!==true)return {outcome:'RETRIEVED',mode:'PILOT',charged:false,answer:'Fuentes recuperadas; todavía no se ha consultado el modelo.',sources:units.map(u=>({id:u.id,title:u.title,version:u.version}))};
  const secret=await key();
  return {...await provider(ctx,body,units,secret),mode:'PILOT',charged:true};
+}
+
+// E07: acceso desde la app, nunca perfiles simulados ni roles del navegador.
+async function reserveAppAttempt(ctx,cfg){
+ await lock();
+ try{
+  const start=new Date(new Date().toISOString().slice(0,10)+'T00:00:00Z');
+  const n=await wixData.query(C.usage).eq('appKey',ctx.appKey).eq('status','APP_ATTEMPT').ge('_createdDate',start).count(READ);
+  // Tope institucional del piloto, compartido por todos los visitantes y usuarios.
+  if(n>=Math.min(CAP.dailyCalls,cfg.dailySessionLimit))fail('PILOT_BUDGET','Se alcanzó el límite diario del asistente. Intenta mañana.');
+  await wixData.insert(C.usage,{appKey:ctx.appKey,period:utcPeriod(),status:'APP_ATTEMPT',model:MODEL,costUsd:0,reservedUsd:0,inputTokens:0,outputTokens:0},WRITE);
+ }finally{await unlock();}
+}
+function contact(cfg){
+ const whatsapp=clean(cfg.whatsapp).replace(/[^0-9]/g,'');
+ const email=clean(cfg.email);
+ return {whatsapp:/^[1-9][0-9]{7,14}$/.test(whatsapp)?whatsapp:'',email:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?email:''};
+}
+export async function runGestionAssistant(input={},token=''){
+ const ctx=await resolveGestionIaContext(token);
+ let cfg;
+ try{cfg=await getConfig(ctx);}catch(e){
+  if(e.code==='ASSISTANT_DISABLED')return {enabled:false,access:ctx.access};
+  throw e;
+ }
+ const channels=contact(cfg);
+ if(input.action==='status')return {enabled:true,access:ctx.access,channels,maxInputChars:Math.min(800,cfg.maxInputChars)};
+ if(input.action!=='ask')fail('QUESTION_INVALID','Operación no válida.');
+ if(typeof input.question!=='string'||input.question.length>Math.min(800,cfg.maxInputChars)||
+    (input.previousQuestion!==undefined&&(typeof input.previousQuestion!=='string'||input.previousQuestion.length>Math.min(800,cfg.maxInputChars))))
+   fail('QUESTION_INVALID','Revisa la extensión de tu consulta.');
+ const q=safeQuestion(input.question),prev=safeQuestion(input.previousQuestion,false);
+ await reserveAppAttempt(ctx,cfg);
+ let result;
+ if(prohibited(q)||prohibited(prev))result=unresolved('OUT_OF_SCOPE');
+ else{
+  const units=rankUnits(ctx,await readCandidates(ctx),q,prev),body=buildRequest(q,prev,units);
+  body.max_output_tokens=Math.min(CAP.maxOutput,cfg.maxOutputTokens);
+  result=units.length?await provider(ctx,body,units,await key(),cfg):unresolved('NO_PUBLISHED_MATCH');
+ }
+ // Sin historial de chat: registrar solamente lagunas funcionales, no identidad ni contexto EO.
+ // Se omiten solicitudes fuera de alcance para no conservar intentos de abuso.
+ let registered=false;
+ if(result.outcome==='UNRESOLVED'&&result.reason!=='OUT_OF_SCOPE'){
+  try{await recordDeficiency(ctx,{question:q,reason:'UNRESOLVED',sourceIds:[]});registered=true;}
+  catch(_){console.warn('SCAD_IA | no se registró la consulta no resuelta');}
+ }
+ return {enabled:true,access:ctx.access,channels,outcome:result.outcome,answer:result.answer,
+  sources:result.sources.map(s=>({title:s.title})),human:result.human,registered};
 }
