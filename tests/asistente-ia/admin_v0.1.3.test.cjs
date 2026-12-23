@@ -1,0 +1,26 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const code=fs.readFileSync(__dirname+'/../../backend/revisions/scadIaAdmin_v0.1.3.web.js','utf8').replace(/^import .*\n/gm,'').replace(/export const /g,'var ');
+const data={apps:[{appKey:'A',nombre:'GESTION',activo:true},{appKey:'B',nombre:'TVD',activo:true}],units:[],config:[{appKey:'A',enabled:false}],cases:[],usage:[]};let admin=true;
+function query(name){if(name==='MNS_Apps')name='apps';let a=data[name]||[];return {eq(k,v){a=a.filter(x=>x[k]===v);return this},ne(k,v){a=a.filter(x=>x[k]!==v);return this},ascending(){return this},descending(){return this},skip(n){a=a.slice(n);return this},limit(n){a=a.slice(0,n);return this},async find(){return{items:a,totalCount:a.length}},async count(){return a.length}}}
+const C={units:'units',config:'config',cases:'cases',usage:'usage'};
+const wixData={query,async insert(n,u){const x={...u,_id:'id'+(data[n].length+1)};data[n].push(x);return x},async update(n,u){data[n]=data[n].map(x=>x._id===u._id?u:x);return u},async get(n,id){return data[n].find(x=>x._id===id)}};
+const ctx=vm.createContext({wixData,C,currentMember:{getMember:async()=>({_id:'m'}),getRoles:async()=>admin?[{title:'Admin'}]:[{title:'EO'}]},Permissions:{SiteMember:1},webMethod:(_,f)=>f,canReadUnit:()=>false,getConfig:async()=>{throw Object.assign(new Error('disabled'),{code:'ASSISTANT_DISABLED'})},resolveGestionIaContext:async()=>({access:'PUBLIC',appKey:'A'}),runGestionPilot:async()=>({outcome:'RETRIEVED'})});
+vm.runInContext(code,ctx);
+(async()=>{const unit={appKey:'A',title:'Unidad prueba',topic:'Tema',body:'Contenido funcional suficiente',source:'Prueba',sourceVersion:'v1',access:'PUBLIC'};
+ admin=false;assert.equal((await ctx.iaAdminApps()).ok,false);assert.equal((await ctx.iaAdminSave(unit)).ok,false);
+ assert.equal((await ctx.iaAdminPilot({appKey:'A'})).ok,false);
+ admin=true;assert.equal((await ctx.iaAdminApps()).ok,true);
+ assert.equal((await ctx.iaAdminPilot({appKey:'B'})).ok,false);assert.equal((await ctx.iaAdminPilot({appKey:'A'})).outcome,'RETRIEVED');
+ let r=await ctx.iaAdminSave(unit);assert.equal(r.ok,true);assert.equal(r.unit.status,'DRAFT');const id=r.unit._id;
+ assert.equal((await ctx.iaAdminTransition({appKey:'A',_id:id,status:'PUBLISHED',revisionNumber:1})).ok,false);
+ assert.equal((await ctx.iaAdminTransition({appKey:'B',_id:id,status:'REVIEW',revisionNumber:1})).ok,false);
+ r=await ctx.iaAdminTransition({appKey:'A',_id:id,status:'REVIEW',revisionNumber:1});assert.equal(r.unit.status,'REVIEW');
+ assert.equal((await ctx.iaAdminTransition({appKey:'A',_id:id,status:'PUBLISHED',revisionNumber:1})).ok,false);
+ r=await ctx.iaAdminTransition({appKey:'A',_id:id,status:'PUBLISHED',revisionNumber:2});assert.equal(r.unit.status,'PUBLISHED');
+ r=await ctx.iaAdminSave({...unit,_id:id,revisionNumber:3});assert.equal(r.unit.status,'DRAFT');
+ assert.equal((await ctx.iaAdminSave({...unit,access:'ROLE',roles:['FAKE']})).ok,false);
+ assert.equal((await ctx.iaAdminList({appKey:'A'})).items.length,1);
+ assert.equal((await ctx.iaAdminList({appKey:'B'})).items.length,0);
+ assert.equal((await ctx.iaAdminHealth()).checks.disabled,true);
+ console.log('18 comprobaciones superadas (datos y Wix simulados)');
+})().catch(e=>{console.error(e);process.exit(1)});
