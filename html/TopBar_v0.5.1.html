@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SYS · TopBar v0.5.1</title>
+<style>
+:root{
+  --bg:#eef2fa;
+  --surface:#f8faff;
+  --line:#cad7ed;
+  --ink:#17223f;
+  --muted:#71829c;
+  --blue:#1768f2;
+  --blue-hover:#0e59d8;
+  --blue-soft:#e4edff;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  min-height:100%;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:transparent;
+  color:var(--ink);
+}
+body{padding:5px}
+.bar{
+  min-height:58px;
+  display:grid;
+  grid-template-columns:minmax(150px,1fr) auto auto;
+  align-items:center;
+  gap:12px;
+  padding:8px 10px 8px 14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+}
+.brand{min-width:0}
+.title{
+  font-size:17px;
+  line-height:1;
+  font-weight:850;
+  letter-spacing:-.025em;
+}
+.version{
+  display:block;
+  margin-top:4px;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:700;
+}
+.nav{display:flex;align-items:center;gap:5px;min-width:0}
+.btn{
+  width:126px;
+  height:36px;
+  min-height:36px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:6px 8px;
+  border:0;
+  border-radius:9px;
+  background:#dfe7f6;
+  color:var(--ink);
+  font:inherit;
+  font-size:12px;
+  font-weight:850;
+  cursor:pointer;
+}
+.btn:hover{background:#d3def1}
+.btn.active{color:#fff;background:var(--blue)}
+.btn.active:hover{background:var(--blue-hover)}
+.icon{
+  font-size:16px;
+  line-height:1;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+}
+.btn:focus-visible,.auth-btn:focus-visible{
+  outline:3px solid rgba(23,104,242,.22);
+  outline-offset:2px;
+}
+.session{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:9px;
+  padding-left:12px;
+  border-left:1px solid var(--line);
+}
+.session-identity{
+  max-width:160px;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#536681;
+  font-size:11px;
+  font-weight:700;
+}
+.auth-btn{
+  flex:0 0 auto;
+  min-width:122px;
+  height:36px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:7px 11px;
+  border:0;
+  border-radius:9px;
+  background:var(--blue);
+  color:white;
+  font:inherit;
+  font-size:12px;
+  font-weight:850;
+  cursor:pointer;
+}
+.auth-btn:hover{background:var(--blue-hover)}
+.auth-btn.is-logged-in{background:#dfe7f6;color:var(--ink)}
+.auth-btn.is-logged-in:hover{background:#d3def1}
+.auth-btn:disabled{opacity:.66;cursor:wait}
+.session-feedback{
+  display:none;
+  margin:4px 1px 0;
+  color:#9a3434;
+  font-size:11px;
+  font-weight:650;
+}
+.session-feedback.visible{display:block}
+@media(max-width:1030px){
+  .bar{
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"brand session" "nav nav";
+    gap:7px;
+  }
+  .brand{grid-area:brand}
+  .session{grid-area:session}
+  .nav{grid-area:nav;overflow-x:auto;padding-bottom:1px}
+}
+@media(max-width:620px){
+  body{padding:3px}
+  .bar{min-height:54px;padding:7px 8px}
+  .title{font-size:15px}
+  .session{padding-left:8px;gap:5px}
+  .session-identity{display:none}
+  .btn{
+    width:116px;
+    height:34px;
+    min-height:34px;
+    flex:0 0 auto;
+    padding:5px 8px;
+    font-size:11px;
+  }
+  .auth-btn{min-width:110px;height:34px;padding:5px 8px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <div class="title">Gestión del Sistema</div>
+    <span class="version">SYS · v0.5.1</span>
+  </div>
+
+  <nav class="nav" aria-label="Secciones">
+    <button id="btnPanel" class="btn active" type="button" aria-pressed="true">
+      <span class="icon" aria-hidden="true">⚙</span>
+      <span>Panel</span>
+    </button>
+    <button id="btnEO" class="btn" type="button" aria-pressed="false">
+      <span class="icon" aria-hidden="true">🏢</span>
+      <span>EO</span>
+    </button>
+    <button id="btnAutProgramas" class="btn" type="button" aria-pressed="false">
+      <span class="icon" aria-hidden="true">🎓</span>
+      <span>Programas EO</span>
+    </button>
+    <button id="btnAsistenteIA" class="btn" type="button" aria-pressed="false"><span class="icon" aria-hidden="true">✦</span><span>Asistente IA</span></button>
+  </nav>
+
+  <div class="session" aria-label="Sesión de SYS">
+    <span id="sessionIdentity" class="session-identity" aria-live="polite">Verificando sesión…</span>
+    <button id="btnAuth" class="auth-btn" type="button" disabled>
+      <span id="authIcon" class="icon" aria-hidden="true">🔐</span>
+      <span id="authText">Verificando…</span>
+    </button>
+  </div>
+</header>
+<div id="sessionFeedback" class="session-feedback" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SOURCE_HTML = 'SYS_HTML_TOPBAR';
+  const SOURCE_VELO = 'SYS_VELO_TOPBAR';
+
+  const buttons = {
+    PANEL: document.getElementById('btnPanel'),
+    EO: document.getElementById('btnEO'),
+    AUT_PROGRAMAS: document.getElementById('btnAutProgramas'),
+    ASISTENTE_IA: document.getElementById('btnAsistenteIA')
+  };
+
+  const btnAuth = document.getElementById('btnAuth');
+  const authIcon = document.getElementById('authIcon');
+  const authText = document.getElementById('authText');
+  const sessionIdentity = document.getElementById('sessionIdentity');
+  const sessionFeedback = document.getElementById('sessionFeedback');
+
+  let autenticado = false;
+  let cargando = true;
+
+  function post(type, payload = {}) {
+    window.parent.postMessage({ source: SOURCE_HTML, type, payload }, '*');
+  }
+
+  function normalizeSection(section) {
+    const value = String(section || '').trim().toUpperCase();
+    return Object.prototype.hasOwnProperty.call(buttons, value) ? value : 'PANEL';
+  }
+
+  function setActive(section) {
+    const activeSection = normalizeSection(section);
+    Object.entries(buttons).forEach(([key, button]) => {
+      const active = key === activeSection;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function renderSession(payload = {}) {
+    autenticado = payload.autenticado === true;
+    cargando = payload.cargando === true;
+
+    const nombre = String(payload.nombre || '').trim();
+    const correo = String(payload.correo || '').trim();
+    const identificacion = correo || nombre || 'Sesión activa';
+
+    if (cargando) {
+      authIcon.textContent = '⏳';
+      authText.textContent = 'Procesando…';
+      sessionIdentity.textContent = autenticado ? identificacion : 'Verificando sesión…';
+    } else if (autenticado) {
+      authIcon.textContent = '↪';
+      authText.textContent = 'Cerrar sesión';
+      sessionIdentity.textContent = identificacion;
+    } else {
+      authIcon.textContent = '🔐';
+      authText.textContent = 'Iniciar sesión';
+      sessionIdentity.textContent = 'Sin sesión';
+    }
+
+    btnAuth.disabled = cargando;
+    btnAuth.classList.toggle('is-logged-in', autenticado);
+    btnAuth.setAttribute('aria-label', autenticado ? 'Cerrar sesión de SYS' : 'Iniciar sesión en SYS');
+    btnAuth.title = autenticado ? `Sesión: ${identificacion}` : 'Iniciar sesión en SYS';
+
+    const mensaje = String(payload.mensaje || '').trim();
+    sessionFeedback.textContent = mensaje;
+    sessionFeedback.classList.toggle('visible', Boolean(mensaje));
+  }
+
+  Object.entries(buttons).forEach(([section, button]) => {
+    button.addEventListener('click', () => {
+      setActive(section);
+      post('SYS_TOPBAR_SECTION', { section });
+    });
+  });
+
+  btnAuth.addEventListener('click', () => {
+    if (cargando) return;
+    renderSession({ autenticado, cargando: true, correo: sessionIdentity.textContent });
+    post(autenticado ? 'SYS_TOPBAR_LOGOUT' : 'SYS_TOPBAR_LOGIN');
+  });
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent) return;
+    const message = event?.data || {};
+    if (message.source !== SOURCE_VELO) return;
+
+    if (message.type === 'SYS_TOPBAR_SET_SECTION') {
+      setActive(message?.payload?.section);
+    }
+    if (message.type === 'SYS_TOPBAR_AUTH_STATE') {
+      renderSession(message.payload || {});
+    }
+  });
+
+  post('SYS_TOPBAR_READY');
+})();
+</script>
+</body>
+</html>
