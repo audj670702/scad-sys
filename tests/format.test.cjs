@@ -6,7 +6,7 @@ class Node{
 }
 const doc={createElement:t=>new Node(t),createTextNode:t=>new Node('#text',t)};
 const env=vm.createContext({});
-vm.runInContext(fs.readFileSync(__dirname+'/answer-format.js','utf8')+'\nthis.f=formatAnswerText;this.l=approvedLinks;this.r=renderIaAnswer;',env);
+vm.runInContext(fs.readFileSync(__dirname+'/../shared/answer-format.js','utf8')+'\nthis.f=formatAnswerText;this.l=approvedLinks;this.r=renderIaAnswer;',env);
 const input='Puedo ayudarte: 1. Proyectos: consulta. 2. Programación: calendario. 3. Seguimientos: plazos.';
 assert.equal(env.f(input),'Puedo ayudarte:\n1. Proyectos: consulta.\n2. Programación: calendario.\n3. Seguimientos: plazos.');
 assert.equal(env.f('Versión 1.2.3. Sin cambios.'),'Versión 1.2.3. Sin cambios.');
