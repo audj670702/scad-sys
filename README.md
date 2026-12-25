@@ -36,6 +36,22 @@ Versión efectiva indicada por la constante `VERSION` (el encabezado conserva v0
 
 `scadUsr.web.js` centraliza la resolución y registro de USR/EO, validación de admisión y puente temporal Wix→PWA (`SCaD_AuthBridge`); utiliza Wix Data, Members y Pricing Plans. `sysToken.web.js` emite tokens a partir de la sesión Wix y un contexto USR activo, mediante `getUsrContext` y `signNexusToken`.
 
+## Panel de administración central SYS
+
+Copias recuperadas directamente del editor Wix el 25-12-2026 (estado de edición; publicación no contrastada).
+
+| Archivo | Versión | Destino en Wix |
+|---|---|---|
+| `pages/SYS_Panel.js` | v0.7.7 | Velo de la página `SYS_Panel` |
+| `html/sysTopBar.html` | v0.5.1 | `#htmlTopBar` |
+| `html/sysAccesosPanel.html` | v1.4.9 | `#htmlAccesosPanel` |
+| `html/sysEO.html` | v0.5.3 | `#htmlEO` |
+| `public/sysAccesoPanel.js` | v0.1.0 | `public/sysAccesoPanel.js` |
+
+El Panel SYS central gestiona sesión Wix, navegación, EO, administradores y condiciones contractuales. Delega la autorización de programas, Asistente IA y configuración de límites TVD en `backend/sysCapacitacion.web.js`, `backend/scadIaAdmin.web.js` y `backend/tvdSysConfig.web.js` respectivamente; esos componentes y sus dependencias se documentarán en los bloques correspondientes. En el editor se identificaron `#htmlAutProgramas` (v0.3.1) y `#htmlAsistenteIA` (v0.1.2); sus fuentes quedan pendientes.
+
+El módulo público `sysAccesoPanel.js` conecta los HTML compartidos de Gestión de acceso y Gestión de usuarios del ADM-EO con `backend/sys.web.js`. Exporta `sysAccesoConectarPanel` y `sysUsuariosConectarPanel`; recibe la APP y una función de contexto del panel. El backend valida el acceso del administrador de la EO. Reutilizar este módulo cuando corresponda en lugar de duplicar la conexión.
+
 ## Componentes HTML del Panel ADM-EO (compartidos)
 
 | Archivo | Componente en Wix |
