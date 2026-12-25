@@ -18,7 +18,7 @@ Pendiente: `SCaD_AuthBridge`, referenciada en `scadUsr.web.js`, no se localizó 
 
 ### Administración central y ADM-EO
 
-El 25-12-2026 se incorporaron cinco fuentes recuperadas del editor de Wix: Velo de `SYS_Panel` v0.7.7, TopBar v0.5.1, accesos del panel v1.4.9, Gestión EO v0.5.3 y `public/sysAccesoPanel.js` v0.1.0. Consultar [Panel de administración central SYS](../README.md#panel-de-administración-central-sys). Las dos interfaces HTML compartidas del ADM-EO ya estaban en GitHub (Gestión de acceso y Gestión de usuarios); falta contrastar sus fuentes con Wix. No se ha comprobado publicación ni ejecutado pruebas funcionales. Capacitación, Asistente IA y configuración TVD se completarán por bloques.
+El 25-12-2026 se incorporaron cinco fuentes recuperadas del editor de Wix: Velo de `SYS_Panel` v0.7.7, TopBar v0.5.1, accesos del panel v1.4.9, Gestión EO v0.5.3 y `public/sysAccesoPanel.js` v0.1.0. Consultar [Panel de administración central SYS](../README.md#panel-de-administración-central-sys). Las dos interfaces compartidas ADM-EO fueron contrastadas con el editor de Wix (`LOT_Panel`): Gestión de acceso v0.1.10 idéntica a GitHub y Gestión de usuarios v0.4.10 idéntica salvo salto de línea final. `NEX_Panel` conserva versiones previas (v0.1.8 y v0.4.9 respectivamente). No se modificaron los HTML; la sincronización de APPs se realizará solamente cuando corresponda intervenirlas. No se ha comprobado publicación ni ejecutado pruebas funcionales. Capacitación, Asistente IA y configuración TVD se completarán por bloques.
 
 No se declara vigente ningún código por su sola presencia en GitHub.
 
