@@ -1,0 +1,496 @@
+<!--
+SCaD SYS · #htmlRegistroUSR v0.1.1
+Flujo:
+1. Seleccionar Operadora de la app.
+2. Verificar pre-registro contextual APP + EO + email.
+3. Si no existe pre-registro, validar acceso según configuración: Libre / Plan / Código.
+4. Sólo después mostrar Ficha del usuario.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCaD · Registro de acceso</title>
+<style>
+:root{--p:#2563eb;--s:#7c3aed;--t:#172033;--m:#64748b;--l:#e2e8f0;--soft:#f8fafc;--ok:#15803d;--err:#b91c1c}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--t);background:transparent}
+body{padding:10px}
+.card{width:min(100%,620px);margin:auto;background:#fff;border:1px solid var(--l);border-radius:14px;padding:16px;box-shadow:0 5px 16px rgba(15,23,42,.06)}
+h1{margin:0 0 12px;font-size:21px}
+.access-stage{display:grid;gap:10px}
+.eo-title,label{font-size:12px;font-weight:800;margin-bottom:4px}
+input,select{width:100%;min-height:42px;border:1px solid var(--l);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;background:#fff;color:var(--t)}
+input:focus,select:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 2px rgba(37,99,235,.10)}
+.eo-locator{margin-top:5px;border:1px solid var(--l);border-radius:10px;padding:9px 10px;background:#f8fafc}
+.eo-locator-text{font-size:11px;color:var(--m);margin:0 0 6px;line-height:1.35}
+.eo-locator-text strong{display:block;color:var(--t);margin-bottom:5px}
+.eo-code-trigger{border:1px solid var(--l);background:#fff;color:var(--p);border-radius:8px;padding:7px 9px;font-size:11px;font-weight:800;cursor:pointer}
+.eo-search{display:none;position:relative;margin-top:7px}
+.eo-search.show{display:block}
+.eo-search input{min-height:38px}
+.eo-result{display:none;margin-top:5px;border:1px solid var(--l);border-radius:9px;background:#fff}
+.eo-result.show{display:block}
+.eo-result button{width:100%;border:0;background:#fff;text-align:left;padding:9px 10px;border-radius:9px;color:var(--t);cursor:pointer}
+.eo-result button:hover{background:var(--soft)}
+.eo-result-name{display:block;font-size:12px;font-weight:800}
+.eo-result-code{display:block;font-size:10px;color:var(--m);margin-top:1px}
+.plan-actions{display:flex;gap:7px;flex-wrap:wrap}
+.plan-btn{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:9px;padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer}
+#continueAccess{width:auto;min-width:92px;align-self:flex-start;padding:0 14px}
+.btn{border:0;background:linear-gradient(90deg,var(--p),var(--s));color:#fff;border-radius:9px;padding:10px 13px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.access-action{display:none;gap:8px;align-items:end}
+.access-action.show{display:grid}
+.access-note{font-size:12px;color:var(--m);line-height:1.4}
+.identity{padding-bottom:10px;border-bottom:1px solid var(--l);margin-bottom:12px}
+.identity-name{font-size:15px;font-weight:800}
+.identity-email{font-size:12px;color:var(--m);margin-top:2px}
+.registration{display:none}
+.registration.show{display:block}
+form{display:grid;gap:10px}
+.group{display:flex;flex-direction:column;min-width:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.save{width:100%;margin-top:2px}
+.msg{min-height:18px;margin:2px 0 0;text-align:center;font-size:12px;color:var(--m)}
+.msg.error{color:var(--err)}.msg.ok{color:var(--ok)}
+@media(max-width:480px){.card{padding:14px}.row{grid-template-columns:1fr 1fr}}
+.ui-version{margin-top:10px;text-align:right;font-size:10px;line-height:1;color:#94a3b8;user-select:none}
+</style>
+</head>
+<body>
+<div class="card">
+
+  <section id="accessStage" class="access-stage">
+    <h1>Acceso</h1>
+
+    <div>
+      <div class="eo-title">Operadora de la app</div>
+      <input id="eoFilter" autocomplete="off" placeholder="Buscar Operadora">
+      <select id="eo">
+        <option value="">Cargando...</option>
+      </select>
+    </div>
+
+    <div class="eo-locator">
+      <p class="eo-locator-text"><strong>¿Tu organización no aparece en la lista?</strong></p>
+      <button id="eoCodeTrigger" class="eo-code-trigger" type="button">Ingresa el código identificador</button>
+      <div id="eoSearch" class="eo-search">
+        <input id="codigoLocalizacion" autocomplete="off" placeholder="Código identificador">
+        <div id="eoCodeResult" class="eo-result"></div>
+      </div>
+    </div>
+
+    <div id="accessAction" class="access-action">
+      <div id="accessNote" class="access-note"></div>
+      <div id="planActions" class="plan-actions"></div>
+      <input id="codigoAutorizacion" autocomplete="off" placeholder="Código de acceso">
+      <button id="continueAccess" class="btn" type="button" style="display:none">Continuar</button>
+    </div>
+
+    <p id="accessMsg" class="msg"></p>
+  </section>
+
+  <section id="registration" class="registration">
+    <h1>Ficha del usuario</h1>
+
+    <div class="identity">
+      <div id="identityName" class="identity-name">Usuario</div>
+      <div id="identityEmail" class="identity-email"></div>
+    </div>
+
+    <form id="form">
+      <div class="group">
+        <label for="nombre">Nombre(s) *</label>
+        <input id="nombre" required autocomplete="given-name">
+      </div>
+
+      <div class="row">
+        <div class="group">
+          <label for="apellidoPaterno">Apellido paterno *</label>
+          <input id="apellidoPaterno" required>
+        </div>
+        <div class="group">
+          <label for="apellidoMaterno">Apellido materno *</label>
+          <input id="apellidoMaterno" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="group">
+          <label for="nombreVisible">¿Cómo quieres aparecer? *</label>
+          <input id="nombreVisible" required>
+        </div>
+        <div class="group">
+          <label for="telefono">WhatsApp</label>
+          <input id="telefono" type="tel" autocomplete="tel">
+        </div>
+      </div>
+
+      <button id="save" class="btn save" type="submit">Guardar y continuar</button>
+      <p id="msg" class="msg"></p>
+    </form>
+  </section>
+
+<div class="ui-version">v0.1.1</div>
+</div>
+
+<script>
+const SOURCE='SYS_HTML_USR';
+const $=id=>document.getElementById(id);
+
+let identity={};
+let eoItems=[];
+let eoActual=null;
+let eoPorCodigo=null;
+let nombreVisibleManual=false;
+let admision=null;
+let eoSearchTimer=null;
+let ultimoCodigoBuscado='';
+
+function send(type,payload={}){parent.postMessage({source:SOURCE,type,payload},'*')}
+function limpio(v){return String(v??'').trim()}
+function esc(v){return limpio(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function modo(eo){const v=limpio(eo?.modoAcceso).toUpperCase();return ['CONTROLADO','LIBRE'].includes(v)?v:'SIN_CONFIGURAR'}
+function setAccessMsg(text='',kind=''){$('accessMsg').textContent=text;$('accessMsg').className='msg'+(kind?' '+kind:'')}
+function setMsg(text='',kind=''){$('msg').textContent=text;$('msg').className='msg'+(kind?' '+kind:'')}
+
+function propuesta(){
+  if(nombreVisibleManual)return;
+  const n=limpio($('nombre').value).split(/\s+/).filter(Boolean)[0]||'';
+  const p=limpio($('apellidoPaterno').value).split(/\s+/).filter(Boolean)[0]||'';
+  $('nombreVisible').value=[n,p].filter(Boolean).join(' ');
+}
+
+function renderIdentity(p={}){
+  identity=p;
+  $('identityName').textContent=limpio(p.nombreReferencia)||'Usuario';
+  $('identityEmail').textContent=limpio(p.email);
+  $('nombre').value=limpio(p.nombre);
+  $('apellidoPaterno').value=limpio(p.apellidoPaterno);
+  $('apellidoMaterno').value=limpio(p.apellidoMaterno);
+  $('telefono').value=limpio(p.telefono);
+  if(limpio(p.nombreVisible)){
+    $('nombreVisible').value=limpio(p.nombreVisible);
+    nombreVisibleManual=true;
+  }else propuesta();
+}
+
+function normalizaBusqueda(v){
+  return limpio(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+}
+
+function renderEOs(items=[]){
+  eoItems=Array.isArray(items)?items:[];
+  renderEOFilter('');
+}
+
+function renderEOFilter(term=''){
+  const q=normalizaBusqueda(term);
+  const items=eoItems.filter(x=>{
+    const nombre=normalizaBusqueda(x.nombreVisible||x.nombre||'');
+    return !q||nombre.includes(q);
+  });
+  $('eo').innerHTML='<option value="">Selecciona...</option>'+
+    items.map(x=>`<option value="${esc(x.id)}">${esc(x.nombreVisible||x.nombre||'Operadora')}</option>`).join('');
+}
+
+function resetAdmission(){
+  admision=null;
+  $('accessAction').classList.remove('show');
+  $('codigoAutorizacion').value='';
+  $('planActions').innerHTML='';
+  $('continueAccess').style.display='none';
+  $('registration').classList.remove('show');
+  $('accessStage').style.display='grid';
+  setAccessMsg('');
+}
+
+function prepareEO(eo){
+  eoActual=eo||null;
+  resetAdmission();
+
+  if(!eoActual)return;
+
+  const m=modo(eoActual);
+
+  if(m==='LIBRE'){
+    validateAdmission();
+    return;
+  }
+
+  if(m==='SIN_CONFIGURAR'){
+    return;
+  }
+
+  const plan=eoActual.accesoPricing===true;
+  const codigo=eoActual.accesoCodigo===true;
+
+  if(plan){
+    setAccessMsg('Validando Plan...');
+    validateAdmission();
+    return;
+  }
+
+  if(codigo){
+    $('accessAction').classList.add('show');
+    $('accessNote').textContent='Ingresa tu código de acceso.';
+    $('codigoAutorizacion').style.display='block';
+    return;
+  }
+}
+
+function validateAdmission(){
+  if(!eoActual)return;
+
+  $('continueAccess').disabled=true;
+
+  send('SYS_USR_VALIDATE_ADMISSION',{
+    eoId:eoActual.id,
+    codigoLocalizacion:eoPorCodigo?limpio($('codigoLocalizacion').value):'',
+    codigoAutorizacion:limpio($('codigoAutorizacion').value)
+  });
+}
+
+function openRegistration(result){
+  admision=result;
+  $('accessStage').style.display='none';
+  $('registration').classList.add('show');
+  setMsg('');
+}
+
+$('nombre').addEventListener('input',propuesta);
+$('apellidoPaterno').addEventListener('input',propuesta);
+$('nombreVisible').addEventListener('input',()=>{nombreVisibleManual=true});
+
+$('eoCodeTrigger').onclick=()=>{
+  const box=$('eoSearch');
+  const opening=!box.classList.contains('show');
+  box.classList.toggle('show',opening);
+  if(opening)$('codigoLocalizacion').focus();
+};
+
+$('eoFilter').addEventListener('input',()=>{
+  eoActual=null;
+  resetAdmission();
+  renderEOFilter($('eoFilter').value);
+});
+
+$('eo').addEventListener('change',()=>{
+  eoPorCodigo=null;
+  $('codigoLocalizacion').value='';
+  $('eoCodeResult').classList.remove('show');
+  $('eoCodeResult').innerHTML='';
+  $('eoSearch').classList.remove('show');
+
+  eoActual=eoItems.find(x=>x.id===$('eo').value)||null;
+  resetAdmission();
+  if(!eoActual)return;
+
+  setAccessMsg('Verificando acceso...');
+  send('SYS_USR_SELECT_EO',{
+    eoId:eoActual.id,
+    enteOperador:limpio(eoActual.codigoContexto||eoActual.enteOperador)
+  });
+});
+
+$('codigoLocalizacion').addEventListener('input',()=>{
+  const codigo=limpio($('codigoLocalizacion').value);
+
+  clearTimeout(eoSearchTimer);
+  eoPorCodigo=null;
+  ultimoCodigoBuscado='';
+  $('eoCodeResult').classList.remove('show');
+  $('eoCodeResult').innerHTML='';
+
+  if(!codigo)return;
+
+  eoSearchTimer=setTimeout(()=>{
+    ultimoCodigoBuscado=codigo;
+    send('SYS_USR_VALIDATE_EO_CODE',{codigo});
+  },450);
+});
+
+function renderEOCodeResult(eo){
+  if(!eo)return;
+
+  $('eoCodeResult').innerHTML=`
+    <button id="selectEOCodeResult" type="button">
+      <span class="eo-result-name">${esc(eo.nombreVisible||eo.nombre||'Organización')}</span>
+      <span class="eo-result-code">${esc(eo.codigoEO||'')}</span>
+    </button>`;
+  $('eoCodeResult').classList.add('show');
+
+  $('selectEOCodeResult').onclick=()=>{
+    eoPorCodigo=eo;
+    eoActual=eo;
+    $('eo').value='';
+    $('eoCodeResult').classList.remove('show');
+    resetAdmission();
+    setAccessMsg('Verificando acceso...');
+    send('SYS_USR_SELECT_EO',{
+      eoId:eoActual.id,
+      enteOperador:limpio(eoActual.codigoContexto||eoActual.enteOperador)
+    });
+  };
+}
+
+function renderPlanActions(planes=[]){
+  const items=Array.isArray(planes)?planes:[];
+  $('planActions').innerHTML=items.map(plan=>`
+    <button class="plan-btn" type="button" data-plan-id="${esc(plan.id||'')}">
+      Adquirir ${esc(plan.nombre||'Plan de pago')}
+    </button>`).join('');
+
+  document.querySelectorAll('[data-plan-id]').forEach(btn=>{
+    btn.onclick=()=>{
+      const planId=limpio(btn.dataset.planId);
+      if(!planId)return;
+      setAccessMsg('Abriendo pago...');
+      send('SYS_USR_BUY_PLAN',{planId});
+    };
+  });
+}
+
+$('codigoAutorizacion').addEventListener('change',()=>{
+  if(!limpio($('codigoAutorizacion').value))return;
+  setAccessMsg('Validando...');
+  validateAdmission();
+});
+
+$('continueAccess').onclick=()=>{
+  if(admision?.autorizado===true){
+    openRegistration(admision);
+  }
+};
+
+$('form').onsubmit=e=>{
+  e.preventDefault();
+
+  if(!admision?.autorizado||!eoActual){
+    $('registration').classList.remove('show');
+    $('accessStage').style.display='grid';
+    return;
+  }
+
+  const payload={
+    nombre:limpio($('nombre').value),
+    apellidoPaterno:limpio($('apellidoPaterno').value),
+    apellidoMaterno:limpio($('apellidoMaterno').value),
+    nombreVisible:limpio($('nombreVisible').value),
+    telefono:limpio($('telefono').value),
+    eoId:eoActual.id,
+    codigoLocalizacion:eoPorCodigo?limpio($('codigoLocalizacion').value):'',
+    codigoAutorizacion:limpio($('codigoAutorizacion').value)
+  };
+
+  if(!payload.nombre||!payload.apellidoPaterno||!payload.apellidoMaterno||!payload.nombreVisible){
+    setMsg('Completa los campos requeridos.','error');
+    return;
+  }
+
+  $('save').disabled=true;
+  setMsg('Guardando...');
+  send('SYS_USR_SAVE',payload);
+};
+
+window.addEventListener('message',e=>{
+  const m=e.data||{};
+  if(m.source!=='SYS_VELO_USR')return;
+  const p=m.payload||{};
+
+  if(m.type==='SYS_USR_IDENTITY')renderIdentity(p);
+  if(m.type==='SYS_USR_EO_LIST')renderEOs(p.items||[]);
+
+  if(m.type==='SYS_USR_EO_CODE_RESULT'){
+    if(p.ok&&p.eo){
+      renderEOCodeResult(p.eo);
+    }else{
+      $('eoCodeResult').classList.remove('show');
+      $('eoCodeResult').innerHTML='';
+    }
+  }
+
+  if(m.type==='SYS_USR_PREREG_RESULT'){
+    if(!p.ok){
+      resetAdmission();
+      setAccessMsg(p.mensaje||'No fue posible verificar el pre-registro.','error');
+      return;
+    }
+    if(p.encontrado===true){
+      resetAdmission();
+      setAccessMsg(p.mensaje||'El acceso para esta Operadora no está activo.','error');
+      return;
+    }
+    if(p.continuarAdmision===true){
+      setAccessMsg('');
+      prepareEO(eoActual);
+    }
+    return;
+  }
+
+  if(m.type==='SYS_USR_ADMISSION_RESULT'){
+    $('continueAccess').disabled=false;
+
+    if(p.ok&&p.autorizado){
+      admision=p;
+      $('accessAction').classList.add('show');
+      $('codigoAutorizacion').style.display='none';
+      $('planActions').innerHTML='';
+      $('accessNote').textContent='';
+      $('continueAccess').style.display='inline-flex';
+      setAccessMsg('');
+      return;
+    }
+
+    const tienePlan=eoActual?.accesoPricing===true;
+    const tieneCodigo=eoActual?.accesoCodigo===true;
+
+    if(tienePlan||tieneCodigo){
+      $('accessAction').classList.add('show');
+
+      renderPlanActions(
+        tienePlan
+          ? (p.planesPago||[])
+          : []
+      );
+
+      $('codigoAutorizacion').style.display=tieneCodigo?'block':'none';
+      $('continueAccess').style.display='none';
+
+      if(tienePlan&&tieneCodigo){
+        $('accessNote').textContent='Puedes adquirir un Plan de pago o ingresar un código de acceso.';
+      }else if(tienePlan){
+        $('accessNote').textContent='Para continuar, adquiere un Plan de pago.';
+      }else{
+        $('accessNote').textContent='Ingresa tu código de acceso.';
+      }
+
+      setAccessMsg(p.mensaje||'');
+      return;
+    }
+
+    $('accessAction').classList.remove('show');
+    setAccessMsg(p.mensaje||'');
+  }
+
+  if(m.type==='SYS_USR_PLAN_PURCHASE_RESULT'){
+    if(!p.ok){
+      setAccessMsg(p.mensaje||'No fue posible abrir el pago.','error');
+    }
+  }
+
+  if(m.type==='SYS_USR_SAVE_RESULT'){
+    $('save').disabled=false;
+    setMsg(
+      p.mensaje||(p.ok?'Registro guardado.':'No se pudo guardar.'),
+      p.ok?'ok':'error'
+    );
+  }
+});
+
+send('SYS_USR_READY');
+</script>
+</body>
+</html>
