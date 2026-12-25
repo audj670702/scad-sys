@@ -1,0 +1,728 @@
+{
+  "modulo": "SYS · Asistente IA",
+  "fuente": "Wix Data Collections API · sitio SCaD (scad.mx)",
+  "fechaConsulta": "2026-12-25",
+  "alcance": "Esquemas y permisos de las colecciones; sin registros, valores de campos, índices ni credenciales.",
+  "collections": [
+    {
+      "id": "SCaD_IA_Atencion",
+      "displayName": "SCaD IA Atencion",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "appKey",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-12-23T21:58:44.517Z",
+      "fields": [
+        {
+          "key": "appKey",
+          "displayName": "appKey",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "conversationId",
+          "displayName": "conversationId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "messageId",
+          "displayName": "messageId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "reason",
+          "displayName": "reason",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "question",
+          "displayName": "question",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "status",
+          "displayName": "status",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "channel",
+          "displayName": "channel",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "consentAt",
+          "displayName": "consentAt",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "sharedText",
+          "displayName": "sharedText",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "sourceIds",
+          "displayName": "sourceIds",
+          "type": "ARRAY_STRING",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "resolution",
+          "displayName": "resolution",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "resolvedAt",
+          "displayName": "resolvedAt",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "SCaD_IA_Config",
+      "displayName": "SCaD IA Config",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "appKey",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-12-23T21:58:44.480Z",
+      "fields": [
+        {
+          "key": "appKey",
+          "displayName": "appKey",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "enabled",
+          "displayName": "enabled",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "historyEnabled",
+          "displayName": "historyEnabled",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "whatsapp",
+          "displayName": "whatsapp",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "email",
+          "displayName": "email",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "dailySessionLimit",
+          "displayName": "dailySessionLimit",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "monthlyBudgetUsd",
+          "displayName": "monthlyBudgetUsd",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "retentionDays",
+          "displayName": "retentionDays",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "maxInputChars",
+          "displayName": "maxInputChars",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "maxOutputTokens",
+          "displayName": "maxOutputTokens",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "SCaD_IA_Conocimiento",
+      "displayName": "SCaD IA Conocimiento",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "appKey",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-12-23T21:58:44.480Z",
+      "fields": [
+        {
+          "key": "appKey",
+          "displayName": "appKey",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "title",
+          "displayName": "title",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "topic",
+          "displayName": "topic",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "body",
+          "displayName": "body",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "keywords",
+          "displayName": "keywords",
+          "type": "ARRAY_STRING",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "access",
+          "displayName": "access",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "roles",
+          "displayName": "roles",
+          "type": "ARRAY_STRING",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "status",
+          "displayName": "status",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "source",
+          "displayName": "source",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "sourceVersion",
+          "displayName": "sourceVersion",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "revisionNumber",
+          "displayName": "revisionNumber",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "reviewedAt",
+          "displayName": "reviewedAt",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "reviewedBy",
+          "displayName": "reviewedBy",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "SCaD_IA_Consumo",
+      "displayName": "SCaD IA Consumo",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "appKey",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-12-23T21:58:44.523Z",
+      "fields": [
+        {
+          "key": "appKey",
+          "displayName": "appKey",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "requestId",
+          "displayName": "requestId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "conversationId",
+          "displayName": "conversationId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "period",
+          "displayName": "period",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "model",
+          "displayName": "model",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "inputTokens",
+          "displayName": "inputTokens",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "outputTokens",
+          "displayName": "outputTokens",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "costUsd",
+          "displayName": "costUsd",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "reservedUsd",
+          "displayName": "reservedUsd",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "status",
+          "displayName": "status",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "SCaD_IA_Conversaciones",
+      "displayName": "SCaD IA Conversaciones",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "appKey",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-12-23T21:58:44.481Z",
+      "fields": [
+        {
+          "key": "appKey",
+          "displayName": "appKey",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "principalId",
+          "displayName": "principalId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "access",
+          "displayName": "access",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "title",
+          "displayName": "title",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "status",
+          "displayName": "status",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "expiresAt",
+          "displayName": "expiresAt",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "lastActivity",
+          "displayName": "lastActivity",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "SCaD_IA_Mensajes",
+      "displayName": "SCaD IA Mensajes",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "appKey",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-12-23T21:58:44.480Z",
+      "fields": [
+        {
+          "key": "appKey",
+          "displayName": "appKey",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "conversationId",
+          "displayName": "conversationId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "role",
+          "displayName": "role",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "body",
+          "displayName": "body",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "sourceIds",
+          "displayName": "sourceIds",
+          "type": "ARRAY_STRING",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "outcome",
+          "displayName": "outcome",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "rating",
+          "displayName": "rating",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "expiresAt",
+          "displayName": "expiresAt",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    }
+  ]
+}
