@@ -35,7 +35,7 @@ Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las n
 - La asignación de canales a las EO de cualquier APP se rige por el modelo centralizado de TVD: gestión, contratación, suscripciones y capacidades. Si una suscripción de APP incluye derechos de canales, se aplican conforme a ese modelo, sin crear una administración o asignación paralela en la APP.
 - Adoptar el estándar en nuevas APPs y actualizar las anteriores conforme se intervengan. Verificar dependencias y contenidos del modelo legado antes de retirarlo. No se ordena un retiro inmediato de CH00 en producción ni una migración masiva.
 
-**Estado:** transversalidad y criterios definidos. Se incorporó la base técnica del Asistente IA desde el editor Wix; Drive, Calendar y Monitor TVD quedan pendientes de recuperar y contrastar. No se ha validado una implementación en producción ni cambiado código operativo.
+**Estado:** transversalidad y criterios definidos. Se incorporaron las bases técnicas del Asistente IA y de Drive/Calendar desde el editor Wix. Monitor TVD queda pendiente de recuperar y contrastar. No se ha validado una implementación en producción ni cambiado código operativo.
 
 **Otros candidatos:** MNS, Bitácora y Programación no se declaran formalmente transversales hasta confirmar su alcance. Esto no altera los componentes ya existentes ni impide su uso actual.
 
@@ -63,6 +63,15 @@ El 25-12-2026 se recuperaron seis fuentes centrales del editor Wix (núcleo, alm
 - El motor existente recupera unidades autorizadas, controla consumo y registra consultas no resueltas cuando corresponde. El adaptador y el endpoint recuperados son específicos de GESTIÓN; no se declara que todas las APPs tengan acceso habilitado. La incorporación de nuevas APPs debe verificar su adaptador y UI sin duplicar el motor.
 - [cms-asistente-ia.json](cms-asistente-ia.json): seis esquemas consultados directamente en Wix (`SCaD_IA_Config`, `SCaD_IA_Conocimiento`, `SCaD_IA_Conversaciones`, `SCaD_IA_Mensajes`, `SCaD_IA_Atencion`, `SCaD_IA_Consumo`), 84 campos incluyendo campos de sistema. No se consultaron registros de esas colecciones.
 - Pendiente: confirmar versiones publicadas, configuración operativa por APP, integraciones cliente y adaptadores específicos. No se realizaron pruebas del motor ni consultas al proveedor; no se modificó configuración, conocimiento ni código operativo.
+
+### Servicios Google Drive y Calendar: biblioteca técnica
+
+El 25-12-2026 se recuperaron seis archivos del editor Wix, tres por servicio, y tres esquemas CMS (39 campos incluyendo campos de sistema): [cms-google.json](cms-google.json). Versiones, responsabilidades y dependencias en el [README principal](../README.md#servicios-google-drive-y-google-calendar-sys).
+
+- Drive centraliza conexiones por EO; Calendar utiliza conexiones por APP + EO + USR. Preservar estos contextos y las verificaciones de identidad/permisos. Separar credenciales OAuth, almacenamiento de conexiones y lógica de negocio de la APP.
+- Las colecciones `SCaD_GoogleConexiones`, `SCaD_GCalConexiones` y `SCaD_GCalOAuthEstados` están restringidas a administración según el esquema consultado. No se accedió a registros, tokens, verificadores, archivos ni eventos.
+- El archivo `sysGoogleCalendarCore.js` está identificado en Wix pero contiene código de Programación; queda pendiente de aclaración y no se usará como referencia del servicio. La transversalidad de Programación no se decide mediante esta recuperación.
+- Pendiente: contrastar publicación, adaptadores de APP, configuración de proyectos OAuth y tareas de sincronización que correspondan, sólo cuando se requiera intervenir. No se ejecutaron pruebas funcionales, conexiones o desconexiones, ni se modificó Wix.
 
 No se declara vigente ningún código por su sola presencia en GitHub.
 
