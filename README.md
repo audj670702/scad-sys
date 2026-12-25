@@ -3,7 +3,7 @@ SYS · Capa común de la plataforma SCaD (uso interno)
 
 Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada archivo indica su destino en Wix.
 
-Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes de intervenir. Las versiones de `sys.web.js`, `nexusAuth.js`, `sysPerfilCore.js` y `tvdComercial.js` fueron suministradas por el responsable desde Wix el 25-12-2026; no se ha comprobado independientemente su publicación ni la vigencia de los demás archivos.
+Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes de intervenir. Las versiones de `sys.web.js`, `nexusAuth.js`, `sysPerfilCore.js`, `tvdComercial.js` y el Velo de `/sys-autenticacion` fueron suministradas por el responsable desde Wix el 25-12-2026; no se ha comprobado independientemente su publicación ni la vigencia de los demás archivos.
 
 ## Backend global SYS
 
@@ -19,7 +19,15 @@ EO, USR, política de acceso, códigos individuales, prealta y gestión de usuar
 - **Cupo de usuarios:** sólo cuentan los USR activos. Asistencia SYS (`admSys`) no cuenta, salvo que sea también el ADM Principal (v0.11.18).
 - **Acceso libre (v0.11.19 / v0.1.10):** lo decide la EO en cualquier plan; no depende de `usuariosIlimitados`. El cupo (`limiteUsuarios`) sigue aplicando.
 
-Dependencias locales directas de `sys.web.js`: `nexusAuth`, `sysPerfilCore` y `tvdComercial`. `tvdComercial.js` es un componente de TVD incluido aquí como dependencia directa de SYS: resuelve identidad SYS para TVD y gestiona alta comercial, vigencia y oferta. Depende de `backend/sysComercial` (presente en el repositorio, vigencia en Wix pendiente de comprobar), Wix Data, Wix Pricing Plans v2 y Wix Auth. Su ubicación canónica definitiva se revisará al organizar TVD; evitar mantener dos copias divergentes. `sysPerfilCore.js` gestiona el perfil y utiliza Wix Members como fuente del avatar; depende de Wix Data, Wix Media, Wix Members v2 y Wix Auth. Sus funciones de modificación requieren identidad y autorización validadas por el llamador. `nexusAuth.js` es exclusivamente backend; firma y verifica tokens de sesión SYS. El flujo de emisión/renovación (página `sys-autenticacion` y `http-functions.js`) queda pendiente de revisión.
+Dependencias locales directas de `sys.web.js`: `nexusAuth`, `sysPerfilCore` y `tvdComercial`. `tvdComercial.js` es un componente de TVD incluido aquí como dependencia directa de SYS: resuelve identidad SYS para TVD y gestiona alta comercial, vigencia y oferta. Depende de `backend/sysComercial` (presente en el repositorio, vigencia en Wix pendiente de comprobar), Wix Data, Wix Pricing Plans v2 y Wix Auth. Su ubicación canónica definitiva se revisará al organizar TVD; evitar mantener dos copias divergentes. `sysPerfilCore.js` gestiona el perfil y utiliza Wix Members como fuente del avatar; depende de Wix Data, Wix Media, Wix Members v2 y Wix Auth. Sus funciones de modificación requieren identidad y autorización validadas por el llamador. `nexusAuth.js` es exclusivamente backend; firma y verifica tokens de sesión SYS. El flujo de autenticación y retorno se incorpora en `pages/sys-autenticacion.js`; la emisión y renovación de tokens requieren revisar los módulos asociados.
+
+## Autenticación y contexto (página Wix)
+
+| Archivo | Destino en Wix |
+|---|---|
+| `pages/sys-autenticacion.js` v0.1.12 | Velo de `/sys-autenticacion` |
+
+Versión efectiva indicada por la constante `VERSION` (el encabezado conserva v0.1.0). La página gestiona login/logout, selección y registro de contexto de usuario y retorno a la aplicación con token SYS cuando corresponde. Depende de `backend/scadUsr.web` y `backend/sysToken.web` (pendientes de incorporar), Wix Members y Pricing Plans frontend, y los componentes `#htmlAutenticacion` y `#htmlRegistroUSR`. Pendiente revisar también el flujo de renovación en `http-functions.js`.
 
 ## Componentes HTML del Panel ADM-EO (compartidos)
 
