@@ -52,7 +52,7 @@ Copias recuperadas directamente del editor Wix el 25-12-2026 (estado de edición
 | `html/sysEO.html` | v0.5.3 | `#htmlEO` |
 | `public/sysAccesoPanel.js` | v0.1.0 | `public/sysAccesoPanel.js` |
 
-El Panel SYS central gestiona sesión Wix, navegación, EO, administradores y condiciones contractuales. Delega la autorización de programas, Asistente IA y configuración de límites TVD en `backend/sysCapacitacion.web.js`, `backend/scadIaAdmin.web.js` y `backend/tvdSysConfig.web.js` respectivamente; esos componentes y sus dependencias se documentarán en los bloques correspondientes. En el editor se identificaron `#htmlAutProgramas` (v0.3.1) y `#htmlAsistenteIA` (v0.1.2); sus fuentes quedan pendientes.
+El Panel SYS central gestiona sesión Wix, navegación, EO, administradores y condiciones contractuales. Delega la autorización de programas, Asistente IA y configuración de límites TVD en `backend/sysCapacitacion.web.js`, `backend/scadIaAdmin.web.js` y `backend/tvdSysConfig.web.js` respectivamente; esos componentes y sus dependencias se documentarán en los bloques correspondientes. En el editor se identificó `#htmlAutProgramas` (v0.3.1), cuya fuente queda pendiente. `#htmlAsistenteIA` v0.1.2 está incorporado en el bloque Asistente IA.
 
 El módulo público `sysAccesoPanel.js` conecta los HTML compartidos de Gestión de acceso y Gestión de usuarios del ADM-EO con `backend/sys.web.js`. Exporta `sysAccesoConectarPanel` y `sysUsuariosConectarPanel`; recibe la APP y una función de contexto del panel. El backend valida el acceso del administrador de la EO. Reutilizar este módulo cuando corresponda en lugar de duplicar la conexión.
 
@@ -66,6 +66,23 @@ El módulo público `sysAccesoPanel.js` conecta los HTML compartidos de Gestión
 Los usan NEXUS y LOT. Desde v0.1.9 / v0.4.10 cada APP puede mandar en `CONTEXT`: `opciones.planesDePago:false` (oculta Plan de pago), `terminos` (`usuario`/`usuarios`, p. ej. jugador/jugadores) y, en Gestión de acceso, `codigoLocalizacion` (lo muestra para compartirlo). Si no los manda, se ven igual que antes.
 
 Contraste directo con el editor Wix (25-12-2026): en `LOT_Panel`, `#htmlGestionAcceso` v0.1.10 coincide exactamente con GitHub y `#htmlGestionUsuarios` v0.4.10 coincide salvo el salto de línea final. `NEX_Panel` muestra versiones anteriores (Acceso v0.1.8 y Usuarios v0.4.9); no sustituir las fuentes canónicas por estas copias. LOT utiliza su propio cableado Velo v2.2.0 para esos componentes; no asumir que todos los paneles usan `public/sysAccesoPanel.js`. Estado de publicación no comprobado.
+
+## Asistente IA (SYS)
+
+Fuentes recuperadas directamente del editor Wix el 25-12-2026 (estado de edición; no contrastadas con publicación).
+
+| Archivo | Versión | Responsabilidad |
+|---|---|---|
+| `backend/scadIaCore.js` | v0.1.0 | Contratos, contexto, permisos de lectura y entidades |
+| `backend/scadIaStore.js` | v0.1.0 | Configuración, recuperación de unidades y persistencia |
+| `backend/scadIaContext.js` | v0.1.0 | Adaptador de identidad y contexto verificado de GESTIÓN |
+| `backend/scadIaEngine.js` | v0.2.0 | Motor de recuperación y respuesta, límites de consumo, piloto y operación GESTIÓN |
+| `backend/scadIaAdmin.web.js` | v0.1.3 | Administración institucional de bibliotecas y piloto |
+| `html/sysAsistenteIA.html` | v0.1.2 | HTML `#htmlAsistenteIA` de `SYS_Panel` |
+
+El Velo de `SYS_Panel.js` v0.7.7 ya registrado conecta el HTML administrativo y los métodos web institucionales. `backend/http-functions.js` ya contiene `options_scadIaGestion` y `post_scadIaGestion`, con dependencia de `runGestionAssistant`. El código actual de contexto y motor tiene especialización GESTIÓN; no presume disponibilidad operativa en otras APPs. Depende de SYS (`nexusAuth`, `SCaD_USR`, `SCaD_EO`, `MNS_Apps`), `GES_Catalogos` para la membresía específica y servicios Wix Data, Members, Auth, Fetch y Secrets. Los secretos residen en Wix Secrets Manager; no se incluyen valores.
+
+Consultar [esquemas CMS](docs/cms-asistente-ia.json) y [estado técnico](docs/README.md#asistente-ia-biblioteca-técnica). La biblioteca de ayuda al usuario permanece en sus CMS; GitHub documenta código y esquema, no los registros de conocimiento, conversaciones o consumo.
 
 ## Módulo comercial (Wix Pricing Plans)
 
