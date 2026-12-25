@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCaD · Gestión EO</title>
+
+<style>
+:root{
+  --text:#172033;
+  --muted:#64748b;
+  --line:#dbe3ec;
+  --soft:#f7f9fc;
+  --blue:#2563eb;
+  --violet:#7c3aed;
+  --green:#15803d;
+  --red:#b91c1c;
+  --shadow:0 5px 18px rgba(15,23,42,.07);
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  width:100%;
+  min-height:100%;
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text);
+  background:transparent;
+}
+
+body{padding:6px}
+
+.shell{
+  width:min(100%,980px);
+  margin:0 auto;
+}
+
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:8px;
+}
+
+h1{
+  margin:0;
+  font-size:19px;
+  line-height:1.1;
+}
+
+.version{
+  margin-top:2px;
+  font-size:9px;
+  color:#94a3b8;
+}
+
+.top-actions{
+  display:flex;
+  gap:6px;
+}
+
+button{font:inherit;cursor:pointer}
+
+.btn{
+  border:0;
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.btn-primary{
+  color:#fff;
+  background:linear-gradient(90deg,var(--blue),var(--violet));
+}
+
+.btn-soft{
+  color:var(--text);
+  background:#eef2f7;
+}
+
+.btn-danger{
+  color:var(--red);
+  background:#fef2f2;
+}
+
+.btn-ok{
+  color:var(--green);
+  background:#f0fdf4;
+}
+
+.toolbar{
+  display:flex;
+  gap:7px;
+  margin-bottom:8px;
+}
+
+.search{
+  flex:1;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:8px 10px;
+  font:inherit;
+  font-size:11.5px;
+  background:#fff;
+}
+
+.stats{
+  align-self:center;
+  white-space:nowrap;
+  font-size:10px;
+  color:var(--muted);
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:310px minmax(0,1fr);
+  gap:8px;
+}
+
+.panel{
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#fff;
+  box-shadow:var(--shadow);
+}
+
+.list{
+  max-height:620px;
+  overflow:auto;
+}
+
+.item{
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:6px;
+  padding:10px;
+  border:0;
+  border-bottom:1px solid #edf1f5;
+  background:#fff;
+  text-align:left;
+}
+
+.item:hover,
+.item.selected{
+  background:#f4f7fb;
+}
+
+.item:last-child{border-bottom:0}
+
+.item-name{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-size:12px;
+  font-weight:800;
+}
+
+.item-meta{
+  margin-top:2px;
+  font-size:9.5px;
+  color:var(--muted);
+}
+
+.badge{
+  align-self:start;
+  border-radius:999px;
+  padding:3px 6px;
+  font-size:8.5px;
+  font-weight:800;
+}
+
+.on{
+  color:var(--green);
+  background:#ecfdf5;
+}
+
+.off{
+  color:var(--red);
+  background:#fef2f2;
+}
+
+.empty{
+  padding:24px 12px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.editor{padding:13px}
+
+.editor-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+  padding-bottom:10px;
+  margin-bottom:11px;
+  border-bottom:1px solid var(--line);
+}
+
+.editor-title{
+  font-size:14px;
+  font-weight:850;
+}
+
+.editor-sub{
+  margin-top:2px;
+  font-size:9.5px;
+  color:var(--muted);
+}
+
+.form{
+  display:grid;
+  gap:9px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.row-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+.field{min-width:0}
+
+label{
+  display:block;
+  margin:0 0 3px;
+  font-size:9.5px;
+  font-weight:800;
+}
+
+input,select{
+  width:100%;
+  min-height:35px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:7px 9px;
+  font:inherit;
+  font-size:11px;
+  color:var(--text);
+  background:#fff;
+}
+
+input:focus,select:focus{
+  outline:0;
+  border-color:var(--blue);
+  box-shadow:0 0 0 2px rgba(37,99,235,.08);
+}
+
+/* Los valores calculados se muestran como información, no como inputs. */
+.codes{
+  display:grid;
+  gap:5px;
+  padding:2px 0;
+}
+
+.code-line{
+  display:grid;
+  grid-template-columns:145px minmax(0,1fr);
+  gap:10px;
+  align-items:baseline;
+}
+
+.code-label{
+  font-size:9.5px;
+  font-weight:800;
+  color:var(--muted);
+}
+
+.code-value{
+  font-size:10.5px;
+  font-weight:850;
+  word-break:break-word;
+}
+
+.code-value.pending{
+  color:#94a3b8;
+  font-weight:650;
+}
+
+.checks{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  padding:4px 0;
+}
+
+.check{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:10.5px;
+  font-weight:700;
+}
+
+.check input{
+  width:auto;
+  min-height:auto;
+}
+
+.form-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:6px;
+  padding-top:4px;
+}
+
+.msg{
+  min-height:16px;
+  margin:0;
+  font-size:10px;
+  color:var(--muted);
+}
+
+.msg.ok{color:var(--green)}
+.msg.error{color:var(--red)}
+.hidden{display:none!important}
+
+@media(max-width:720px){
+  body{padding:4px}
+  .layout{grid-template-columns:1fr}
+  .list{max-height:260px}
+  .editor{padding:11px}
+}
+
+@media(max-width:430px){
+  .row,.row-3,.row-4{grid-template-columns:1fr}
+  .code-line{grid-template-columns:125px minmax(0,1fr)}
+  h1{font-size:17px}
+}
+
+.adm-box{border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:9px}
+.adm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.adm-title{font-size:10.5px;font-weight:850}
+.adm-current{margin-top:2px;font-size:9.5px;color:var(--muted)}
+.adm-form{margin-top:8px}
+.adm-email{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end}
+.adm-data{margin-top:7px}
+.adm-msg{min-height:15px;margin-top:4px;font-size:9.5px;color:var(--muted)}
+.adm-msg.ok{color:var(--green)}
+.adm-msg.error{color:var(--red)}
+@media(max-width:430px){.adm-email{grid-template-columns:1fr}.adm-email .btn{width:100%}}
+
+</style>
+</head>
+
+<body>
+<div class="shell">
+
+  <div class="top">
+    <div>
+      <h1>Empresas Operadoras</h1>
+      <div class="version">SYS · EO v0.5.3</div>
+    </div>
+
+    <div class="top-actions">
+      <button id="refresh" class="btn btn-soft" type="button">↻ Actualizar</button>
+      <button id="new" class="btn btn-primary" type="button">＋ Nueva EO</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <input
+      id="search"
+      class="search"
+      type="search"
+      placeholder="Buscar por nombre, APP, Código EO o ID EO…"
+    >
+    <span id="stats" class="stats">0 EO</span>
+  </div>
+
+  <div class="layout">
+
+    <section class="panel">
+      <div id="list" class="list">
+        <div class="empty">Cargando…</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="editor">
+
+        <div class="editor-head">
+          <div>
+            <div id="editorTitle" class="editor-title">Selecciona una EO</div>
+            <div id="editorSub" class="editor-sub">
+              o crea una nueva Empresa Operadora
+            </div>
+          </div>
+
+          <button
+            id="toggleActive"
+            class="btn btn-danger hidden"
+            type="button"
+          >
+            Desactivar
+          </button>
+        </div>
+
+        <form id="form" class="form">
+
+          <div class="row">
+            <div class="field">
+              <label for="app">APP *</label>
+              <select id="app" required disabled>
+                <option value="">Cargando APPs…</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="nombre">Nombre *</label>
+              <input id="nombre" maxlength="150" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="nombreVisible">Nombre para mostrar</label>
+              <input id="nombreVisible" maxlength="100">
+            </div>
+
+            <div class="field">
+              <label for="idEO">ID EO *</label>
+              <input id="idEO" maxlength="20" required placeholder="RESID">
+            </div>
+          </div>
+
+          <div class="codes">
+            <div class="code-line">
+              <div class="code-label">Código EO</div>
+              <div id="codigoEO" class="code-value pending">
+                Se asignará al guardar
+              </div>
+            </div>
+
+            <div class="code-line">
+              <div class="code-label">Referencia de contexto</div>
+              <div id="codigoContexto" class="code-value pending">
+                Pendiente
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="codigoAcceso">Código de localización</label>
+            <input id="codigoAcceso" maxlength="100" autocomplete="off">
+          </div>
+
+          <div class="row row-4">
+            <div class="field">
+              <label for="modalidadUsuarios">Modalidad de usuarios *</label>
+              <select id="modalidadUsuarios" required>
+                <option value="LIMITADO">Limitado</option>
+                <option value="LIBRE">Libre</option>
+              </select>
+              <div class="adm-current">Configuración contractual exclusiva de admSYS.</div>
+            </div>
+
+            <div class="field">
+              <label for="limiteUsuarios">Límite de usuarios *</label>
+              <input id="limiteUsuarios" type="number" min="0" step="1" required>
+              <div id="usoUsuarios" class="adm-current">Captura obligatoria por admSYS.</div>
+            </div>
+
+            <div class="field">
+              <label for="limiteDocumentos">Límite de documentos *</label>
+              <input id="limiteDocumentos" type="number" min="0" step="1" required>
+              <div id="usoDocumentos" class="adm-current">Captura obligatoria por admSYS.</div>
+            </div>
+
+            <div class="field">
+              <label for="limiteRoles">Límite de roles *</label>
+              <input id="limiteRoles" type="number" min="0" max="26" step="1" required>
+              <div class="adm-current">Roles funcionales A, B, C…</div>
+            </div>
+          </div>
+
+<div class="row"><div class="field"><label for="limiteCanalesVirtuales">Límite de canales virtuales *</label><input id="limiteCanalesVirtuales" type="number" min="0" step="1" value="0" required><div class="adm-current">Capacidad autorizada. Asignación manual desde ADM TVD.</div></div><div class="field"><label for="limiteCanalesDigitales">Límite de canales digitales *</label><input id="limiteCanalesDigitales" type="number" min="0" step="1" value="0" required></div></div><div id="servicioTvdField" class="field hidden"><label for="servicioTvd">Habilitación TVD</label><select id="servicioTvd"><option value="MANUAL">Manual SYS · sin suscripción</option><option value="SUSCRIPCION">Requiere suscripción</option></select><div class="adm-current">Autoriza el servicio; no crea ni asigna canales.</div></div>
+          <div class="row">
+            <div class="field">
+              <label for="limiteTiposEvento">BIT · Límite de tipos de evento *</label>
+              <input id="limiteTiposEvento" type="number" min="0" step="1" required>
+              <div class="adm-current">Cantidad máxima de Tipos de Evento configurables por la EO.</div>
+            </div>
+
+            <div class="field">
+              <label for="evidenciasBit">BIT · Evidencias</label>
+              <select id="evidenciasBit">
+                <option value="NO">Deshabilitadas</option>
+                <option value="SI">Habilitadas</option>
+              </select>
+              <div class="adm-current">Habilita adjuntar evidencias a EVENTOS BIT. No establece cuota de almacenamiento.</div>
+            </div>
+          </div>
+
+
+          <div class="adm-box">
+            <div class="adm-head">
+              <div>
+                <div class="adm-title">Almacenamiento</div>
+                <div class="adm-current">Destino de archivos administrado por SYS para esta EO.</div>
+              </div>
+            </div>
+
+            <div class="adm-form">
+              <div class="field">
+                <label for="carpetaAvataresId">Avatares · ID de carpeta Wix Media</label>
+                <input
+                  id="carpetaAvataresId"
+                  maxlength="200"
+                  autocomplete="off"
+                  placeholder="ID de la carpeta configurada en Wix Media"
+                >
+                <div class="adm-current">
+                  Referencia dinámica por EO para el almacenamiento de avatares.
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:8px">
+                <label for="carpetaEvidenciasId">Evidencias · ID de carpeta Wix Media</label>
+                <input id="carpetaEvidenciasId" maxlength="200" autocomplete="off" placeholder="ID de la carpeta configurada en Wix Media">
+                <div class="adm-current">Referencia dinámica por EO. BIT utilizará esta carpeta como destino raíz de sus evidencias.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="adm-box">
+            <div class="adm-head">
+              <div>
+                <div class="adm-title">ADM Principal *</div>
+                <div id="admCurrent" class="adm-current">Debe validarse contra Wix Members.</div>
+              </div>
+              <button id="changeAdm" class="btn btn-soft hidden" type="button">Cambiar ADM</button>
+            </div>
+
+            <div id="admForm" class="adm-form">
+              <div class="adm-email">
+                <div class="field">
+                  <label for="admEmail">Correo electrónico *</label>
+                  <input id="admEmail" type="email" autocomplete="off">
+                </div>
+                <button id="validateAdm" class="btn btn-soft" type="button">Validar</button>
+              </div>
+
+              <div id="admData" class="adm-data hidden">
+                <div class="row">
+                  <div class="field">
+                    <label for="admNombre">Nombre(s) *</label>
+                    <input id="admNombre" maxlength="100">
+                  </div>
+                  <div class="field">
+                    <label for="admApellidoPaterno">Apellido paterno *</label>
+                    <input id="admApellidoPaterno" maxlength="100">
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label for="admApellidoMaterno">Apellido materno *</label>
+                    <input id="admApellidoMaterno" maxlength="100">
+                  </div>
+                  <div class="field">
+                    <label for="admNombreVisible">Nombre para mostrar *</label>
+                    <input id="admNombreVisible" maxlength="100">
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label for="admWhatsapp">WhatsApp *</label>
+                    <input id="admWhatsapp" maxlength="30">
+                  </div>
+                </div>
+              </div>
+
+              <div id="admMsg" class="adm-msg"></div>
+            </div>
+          </div>
+          <div class="adm-box">
+            <div class="adm-head">
+              <div>
+                <div class="adm-title">admSYS *</div>
+                <div id="admSysCurrent" class="adm-current">Debe validarse contra Wix Members.</div>
+              </div>
+              <div class="top-actions">
+                <button id="enterAdmSys" class="btn btn-primary hidden" type="button">Entrar a EO</button>
+                <button id="changeAdmSys" class="btn btn-soft hidden" type="button">Cambiar admSYS</button>
+              </div>
+            </div>
+
+            <div id="admSysForm" class="adm-form">
+              <div class="adm-email">
+                <div class="field">
+                  <label for="admSysEmail">Correo electrónico *</label>
+                  <input id="admSysEmail" type="email" autocomplete="off">
+                </div>
+                <button id="validateAdmSys" class="btn btn-soft" type="button">Validar</button>
+              </div>
+
+              <div id="admSysData" class="adm-data hidden">
+                <div class="row">
+                  <div class="field">
+                    <label for="admSysNombre">Nombre(s) *</label>
+                    <input id="admSysNombre" maxlength="100">
+                  </div>
+                  <div class="field">
+                    <label for="admSysApellidoPaterno">Apellido paterno *</label>
+                    <input id="admSysApellidoPaterno" maxlength="100">
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label for="admSysApellidoMaterno">Apellido materno *</label>
+                    <input id="admSysApellidoMaterno" maxlength="100">
+                  </div>
+                  <div class="field">
+                    <label for="admSysNombreVisible">Nombre para mostrar *</label>
+                    <input id="admSysNombreVisible" maxlength="100">
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="field">
+                    <label for="admSysWhatsapp">WhatsApp *</label>
+                    <input id="admSysWhatsapp" maxlength="30">
+                  </div>
+                </div>
+              </div>
+
+              <div id="admSysMsg" class="adm-msg"></div>
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="check">
+              <input id="localizable" type="checkbox">
+              Localizable
+            </label>
+
+            <label class="check">
+              <input id="activo" type="checkbox">
+              Activa
+            </label>
+          </div>
+
+          <p id="msg" class="msg"></p>
+
+          <div class="form-actions">
+            <button id="cancel" class="btn btn-soft" type="button">
+              Cancelar
+            </button>
+
+            <button id="save" class="btn btn-primary" type="submit">
+              Guardar EO
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const SOURCE = "SYS_HTML_EO";
+
+const $ = (id) => document.getElementById(id);
+
+let items = [];
+let apps = [];
+let selectedId = "";
+let currentUsuariosActivos = 0;
+let mode = "NONE";
+let currentCodigoEO = "";
+let idEOEdited = false;
+let admValidated = null;
+let admChangeMode = false;
+let admSysValidated = null;
+let admSysChangeMode = false;
+let currentAdmSys = null;
+
+function send(type, payload = {}) {
+  parent.postMessage({
+    source: SOURCE,
+    type,
+    payload
+  }, "*");
+}
+
+function clean(value) {
+  return String(value ?? "").trim();
+}
+
+function escapeHtml(value) {
+  return clean(value).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
+}
+
+function normalizeToken(value, maxLength = 20) {
+  return clean(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, maxLength);
+}
+
+function suggestIdEO(nombre) {
+  return normalizeToken(nombre, 5);
+}
+
+function setMessage(text = "", kind = "") {
+  $("msg").textContent = text;
+  $("msg").className = "msg" + (kind ? ` ${kind}` : "");
+}
+
+function setCodeValue(elementId, value, pending = false) {
+  const element = $(elementId);
+
+  element.textContent = value;
+  element.className = "code-value" + (pending ? " pending" : "");
+}
+
+function renderApps(selectedValue = "") {
+  const select = $("app");
+  const selected = normalizeToken(selectedValue, 30);
+
+  const catalog = Array.isArray(apps)
+    ? apps.filter((item) => clean(item.codigo))
+    : [];
+
+  const options = [
+    '<option value="">Selecciona una APP</option>',
+    ...catalog.map((item) => {
+      const codigo = normalizeToken(item.codigo, 30);
+      const descripcion = clean(item.descripcion);
+      const label = descripcion
+        ? `${codigo} — ${descripcion}`
+        : codigo;
+
+      return `<option value="${escapeHtml(codigo)}">${escapeHtml(label)}</option>`;
+    })
+  ];
+
+  if (
+    selected &&
+    !catalog.some((item) => normalizeToken(item.codigo, 30) === selected)
+  ) {
+    options.push(
+      `<option value="${escapeHtml(selected)}">${escapeHtml(selected)} — APP registrada en esta EO</option>`
+    );
+  }
+
+  select.innerHTML = options.join("");
+  select.value = selected;
+
+  if (mode === "EDIT") {
+    select.disabled = true;
+  } else {
+    select.disabled = catalog.length === 0;
+  }
+}
+
+function refreshCalculatedValues() {
+  $("servicioTvdField").classList.toggle("hidden",normalizeToken($("app").value,30)!=="TVD");
+  const app = normalizeToken($("app").value, 30);
+  const idEO = normalizeToken($("idEO").value, 20);
+
+  $("idEO").value = idEO;
+
+  if (currentCodigoEO) {
+    setCodeValue("codigoEO", currentCodigoEO, false);
+
+    if (app && idEO) {
+      setCodeValue(
+        "codigoContexto",
+        `${currentCodigoEO}-${app}-${idEO}`,
+        false
+      );
+    } else {
+      setCodeValue("codigoContexto", "Pendiente", true);
+    }
+
+    return;
+  }
+
+  setCodeValue(
+    "codigoEO",
+    "Se asignará al guardar",
+    true
+  );
+
+  if (app && idEO) {
+    setCodeValue(
+      "codigoContexto",
+      `Se completará al guardar · ${app}-${idEO}`,
+      true
+    );
+  } else {
+    setCodeValue("codigoContexto", "Pendiente", true);
+  }
+}
+
+
+function resetAdmValidation() {
+  admValidated = null;
+  $("admData").classList.add("hidden");
+  $("admMsg").textContent = "";
+  $("admMsg").className = "adm-msg";
+}
+
+function setAdmMessage(text = "", kind = "") {
+  $("admMsg").textContent = text;
+  $("admMsg").className = "adm-msg" + (kind ? ` ${kind}` : "");
+}
+
+function prepareAdmNew() {
+  admChangeMode = true;
+  $("admForm").classList.remove("hidden");
+  $("changeAdm").classList.add("hidden");
+  $("admEmail").value = "";
+  $("admNombre").value = "";
+  $("admApellidoPaterno").value = "";
+  $("admApellidoMaterno").value = "";
+  $("admNombreVisible").value = "";
+  $("admNombreVisible").dataset.auto = "1";
+  $("admWhatsapp").value = "";
+  $("admCurrent").textContent = "Valida el correo del ADM Principal.";
+  resetAdmValidation();
+}
+
+function showCurrentAdm(adm) {
+  admChangeMode = false;
+  resetAdmValidation();
+
+  if (adm && adm.usrId) {
+    $("admCurrent").textContent =
+      `${clean(adm.nombreVisible || adm.nombreCompleto)} · ${clean(adm.email)}`;
+    $("admForm").classList.add("hidden");
+    $("changeAdm").classList.remove("hidden");
+  } else {
+    $("admCurrent").textContent = "Sin ADM Principal asignado.";
+    $("admForm").classList.remove("hidden");
+    $("changeAdm").classList.add("hidden");
+  }
+}
+
+function resetAdmSysValidation() {
+  admSysValidated = null;
+  $("admSysData").classList.add("hidden");
+  $("admSysMsg").textContent = "";
+  $("admSysMsg").className = "adm-msg";
+}
+
+function setAdmSysMessage(text = "", kind = "") {
+  $("admSysMsg").textContent = text;
+  $("admSysMsg").className = "adm-msg" + (kind ? ` ${kind}` : "");
+}
+
+function prepareAdmSysNew() {
+  admSysChangeMode = true;
+  $("admSysForm").classList.remove("hidden");
+  $("changeAdmSys").classList.add("hidden");
+  $("enterAdmSys").classList.add("hidden");
+  $("admSysEmail").value = "";
+  $("admSysNombre").value = "";
+  $("admSysApellidoPaterno").value = "";
+  $("admSysApellidoMaterno").value = "";
+  $("admSysNombreVisible").value = "";
+  $("admSysNombreVisible").dataset.auto = "1";
+  $("admSysWhatsapp").value = "";
+  $("admSysCurrent").textContent = "Valida el correo del admSYS.";
+  resetAdmSysValidation();
+}
+
+function showCurrentAdmSys(adm) {
+  admSysChangeMode = false;
+  resetAdmSysValidation();
+  currentAdmSys = adm && adm.usrId ? adm : null;
+
+  if (currentAdmSys) {
+    $("admSysCurrent").textContent =
+      `${clean(adm.nombreVisible || adm.nombreCompleto)} · ${clean(adm.email)}`;
+    $("admSysForm").classList.add("hidden");
+    $("changeAdmSys").classList.remove("hidden");
+    $("enterAdmSys").classList.remove("hidden");
+  } else {
+    $("admSysCurrent").textContent = "Sin admSYS asignado.";
+    $("admSysForm").classList.remove("hidden");
+    $("changeAdmSys").classList.add("hidden");
+    $("enterAdmSys").classList.add("hidden");
+  }
+}
+
+function renderList() {
+  const query = clean($("search").value).toLowerCase();
+
+  const filtered = items.filter((item) => {
+    const searchable = [
+      item.nombre,
+      item.nombreVisible,
+      item.app,
+      item.codigoEO,
+      item.idEO,
+      item.codigoContexto
+    ];
+
+    return searchable.some((value) =>
+      clean(value).toLowerCase().includes(query)
+    );
+  });
+
+  $("stats").textContent = `${filtered.length} EO`;
+
+  if (!filtered.length) {
+    $("list").innerHTML =
+      '<div class="empty">No hay Empresas Operadoras.</div>';
+    return;
+  }
+
+  $("list").innerHTML = filtered.map((item) => `
+    <button
+      class="item ${item.id === selectedId ? "selected" : ""}"
+      data-id="${escapeHtml(item.id)}"
+      type="button"
+    >
+      <div>
+        <div class="item-name">
+          ${escapeHtml(item.nombreVisible || item.nombre)}
+        </div>
+
+        <div class="item-meta">
+          ${escapeHtml(item.codigoEO)}
+          · ${escapeHtml(item.app)}
+          · ${escapeHtml(item.idEO)}
+        </div>
+      </div>
+
+      <span class="badge ${item.activo ? "on" : "off"}">
+        ${item.activo ? "ACTIVA" : "INACTIVA"}
+      </span>
+    </button>
+  `).join("");
+
+  [...$("list").querySelectorAll(".item")].forEach((button) => {
+    button.addEventListener("click", () => {
+      send("SYS_EO_SELECT", {
+        id: button.dataset.id
+      });
+    });
+  });
+}
+
+function resetFormValues() {
+  $("limiteCanalesVirtuales").value="0";$("limiteCanalesDigitales").value="0";$("servicioTvd").value="MANUAL";$("servicioTvd").disabled=false;
+  renderApps("");
+  $("nombre").value = "";
+  $("nombreVisible").value = "";
+  $("idEO").value = "";
+  $("codigoAcceso").value = "";
+  $("codigoAcceso").placeholder = "";
+  $("modalidadUsuarios").value = "LIMITADO";
+  $("limiteUsuarios").value = "";
+  $("limiteDocumentos").value = "";
+  $("limiteRoles").value = "";
+  $("limiteTiposEvento").value = "";
+  $("evidenciasBit").value = "NO";
+  $("carpetaAvataresId").value = "";
+  $("carpetaEvidenciasId").value = "";
+  $("usoUsuarios").textContent = "Captura obligatoria por admSYS.";
+  $("usoDocumentos").textContent = "Captura obligatoria por admSYS.";
+
+  $("localizable").checked = true;
+  $("activo").checked = true;
+
+  $("admEmail").value = "";
+  $("admNombre").value = "";
+  $("admApellidoPaterno").value = "";
+  $("admApellidoMaterno").value = "";
+  $("admNombreVisible").value = "";
+  $("admNombreVisible").dataset.auto = "1";
+  $("admWhatsapp").value = "";
+  $("admForm").classList.remove("hidden");
+  $("changeAdm").classList.add("hidden");
+  $("admCurrent").textContent = "Debe validarse contra Wix Members.";
+  resetAdmValidation();
+  admChangeMode = false;
+
+  $("admSysEmail").value = "";
+  $("admSysNombre").value = "";
+  $("admSysApellidoPaterno").value = "";
+  $("admSysApellidoMaterno").value = "";
+  $("admSysNombreVisible").value = "";
+  $("admSysNombreVisible").dataset.auto = "1";
+  $("admSysWhatsapp").value = "";
+  $("admSysForm").classList.remove("hidden");
+  $("changeAdmSys").classList.add("hidden");
+  $("enterAdmSys").classList.add("hidden");
+  $("admSysCurrent").textContent = "Debe validarse contra Wix Members.";
+  resetAdmSysValidation();
+  admSysChangeMode = false;
+  currentAdmSys = null;
+
+  currentCodigoEO = "";
+  currentUsuariosActivos = 0;
+  idEOEdited = false;
+
+  refreshCalculatedValues();
+  refreshUserMode();
+}
+
+function refreshUserMode() {
+  const libre = $("modalidadUsuarios").value === "LIBRE";
+  $("limiteUsuarios").disabled = libre;
+  $("limiteUsuarios").required = !libre;
+
+  if (libre) {
+    $("limiteUsuarios").value = "";
+    $("usoUsuarios").textContent = `Activos: ${currentUsuariosActivos} · Sin límite contractual`;
+  } else {
+    const limite = Number($("limiteUsuarios").value);
+
+    if (Number.isInteger(limite) && limite >= 0) {
+      const disponibles = Math.max(0, limite - currentUsuariosActivos);
+      const excedentes = Math.max(0, currentUsuariosActivos - limite);
+
+      $("usoUsuarios").textContent = excedentes > 0
+        ? `EXCEDENTE · Activos: ${currentUsuariosActivos} · Límite: ${limite} · Excedente: ${excedentes}`
+        : `Activos: ${currentUsuariosActivos} · Disponibles: ${disponibles}`;
+      return;
+    }
+
+    $("usoUsuarios").textContent = "Captura obligatoria por admSYS.";
+  }
+}
+
+function openNew() {
+  selectedId = "";
+  mode = "NEW";
+
+  resetFormValues();
+  renderApps("");
+
+  $("editorTitle").textContent = "Nueva Empresa Operadora";
+  $("editorSub").textContent = "Registro global SCaD";
+
+  $("toggleActive").classList.add("hidden");
+  prepareAdmNew();
+  prepareAdmSysNew();
+
+  $("save").textContent = "Guardar EO";
+  $("save").disabled = false;
+
+  setMessage("");
+  renderList();
+}
+
+function openDetail(eo = {}) {
+  $("limiteCanalesVirtuales").value=String(eo.tvdConfig?.limiteCanalesVirtuales??0);$("limiteCanalesDigitales").value=String(eo.tvdConfig?.limiteCanalesDigitales??0);$("servicioTvd").value=eo.tvdConfig?.habilitacionManual===true?"MANUAL":"SUSCRIPCION";$("servicioTvd").disabled=eo.tvdComercial===true;
+  selectedId = clean(eo.id);
+  mode = "EDIT";
+
+  currentCodigoEO = clean(eo.codigoEO);
+  idEOEdited = true;
+
+  renderApps(clean(eo.app));
+  $("nombre").value = clean(eo.nombre);
+  $("nombreVisible").value = clean(eo.nombreVisible);
+  $("idEO").value = clean(eo.idEO);
+  $("modalidadUsuarios").value = eo.usuariosIlimitados === true
+    ? "LIBRE"
+    : "LIMITADO";
+  $("limiteUsuarios").value = Number.isInteger(eo.limiteUsuarios)
+    ? String(eo.limiteUsuarios)
+    : "";
+  $("limiteDocumentos").value = Number.isInteger(eo.limiteDocumentos)
+    ? String(eo.limiteDocumentos)
+    : "";
+  $("limiteRoles").value = Number.isInteger(eo.limiteRoles)
+    ? String(eo.limiteRoles)
+    : "";
+  $("limiteTiposEvento").value = Number.isInteger(eo.limiteTiposEvento)
+    ? String(eo.limiteTiposEvento)
+    : "";
+  $("evidenciasBit").value = eo.evidenciasBit === true ? "SI" : "NO";
+  $("carpetaAvataresId").value = clean(eo.carpetaAvataresId);
+  $("carpetaEvidenciasId").value = clean(eo.carpetaEvidenciasId);
+
+  const usuariosActivos = Number(eo.usuariosActivos || 0);
+  currentUsuariosActivos = usuariosActivos;
+  const documentosActivos = Number(eo.documentosActivos || 0);
+
+  refreshUserMode();
+
+  if (eo.usuariosIlimitados === true) {
+    $("usoUsuarios").textContent = `Activos: ${usuariosActivos} · Sin límite contractual`;
+  } else if (eo.estadoCapacidadUsuarios === "EXCEDENTE") {
+    $("usoUsuarios").textContent = `EXCEDENTE · Activos: ${usuariosActivos} · Límite: ${eo.limiteUsuarios} · Excedente: ${eo.usuariosExcedentes}`;
+  } else if (Number.isInteger(eo.limiteUsuarios)) {
+    const etiqueta = eo.estadoCapacidadUsuarios === "PROXIMO_AL_LIMITE"
+      ? "PRÓXIMO AL LÍMITE · "
+      : eo.estadoCapacidadUsuarios === "LIMITE_ALCANZADO"
+        ? "LÍMITE ALCANZADO · "
+        : "";
+    $("usoUsuarios").textContent = `${etiqueta}Activos: ${usuariosActivos} · Disponibles: ${Math.max(0, eo.limiteUsuarios - usuariosActivos)}`;
+  } else {
+    $("usoUsuarios").textContent = `Activos: ${usuariosActivos} · Límite pendiente`;
+  }
+
+  $("usoDocumentos").textContent = Number.isInteger(eo.limiteDocumentos)
+    ? `Activos: ${documentosActivos} · Disponibles: ${Math.max(0, eo.limiteDocumentos - documentosActivos)}`
+    : `Activos: ${documentosActivos} · Límite pendiente`;
+
+  $("codigoAcceso").value = "";
+  $("codigoAcceso").placeholder = eo.tieneCodigoAcceso
+    ? "Código configurado · escribe sólo para sustituir"
+    : "";
+
+  $("localizable").checked = eo.localizable === true;
+  $("activo").checked = eo.activo === true;
+
+  showCurrentAdm(eo.admPrincipal || null);
+  showCurrentAdmSys(eo.admSys || null);
+
+  $("editorTitle").textContent =
+    eo.nombreVisible || eo.nombre || "Empresa Operadora";
+
+  $("editorSub").textContent =
+    `${clean(eo.codigoEO)} · ${clean(eo.app)}`;
+
+  $("toggleActive").classList.remove("hidden");
+  $("toggleActive").textContent =
+    eo.activo ? "Desactivar" : "Activar";
+
+  $("toggleActive").className =
+    "btn " + (eo.activo ? "btn-danger" : "btn-ok");
+
+  $("save").textContent = "Actualizar EO";
+  $("save").disabled = false;
+
+  refreshCalculatedValues();
+  setMessage("");
+  renderList();
+}
+
+$("nombre").addEventListener("input", () => {
+  if (mode === "NEW" && !idEOEdited) {
+    $("idEO").value = suggestIdEO($("nombre").value);
+  }
+
+  refreshCalculatedValues();
+});
+
+$("idEO").addEventListener("input", () => {
+  idEOEdited = true;
+  refreshCalculatedValues();
+});
+
+$("app").addEventListener("change", refreshCalculatedValues);
+$("modalidadUsuarios").addEventListener("change", refreshUserMode);
+$("limiteUsuarios").addEventListener("input", refreshUserMode);
+$("search").addEventListener("input", renderList);
+
+$("refresh").addEventListener("click", () => {
+  send("SYS_EO_REFRESH");
+});
+
+$("new").addEventListener("click", openNew);
+
+$("cancel").addEventListener("click", () => {
+  if (selectedId) {
+    send("SYS_EO_SELECT", {
+      id: selectedId
+    });
+    return;
+  }
+
+  resetFormValues();
+  mode = "NONE";
+
+  $("editorTitle").textContent = "Selecciona una EO";
+  $("editorSub").textContent =
+    "o crea una nueva Empresa Operadora";
+
+  $("save").textContent = "Guardar EO";
+
+  setMessage("");
+});
+
+$("toggleActive").addEventListener("click", () => {
+  const current = items.find((item) => item.id === selectedId);
+
+  if (!current) return;
+
+  send("SYS_EO_SET_ACTIVE", {
+    id: selectedId,
+    activo: !current.activo
+  });
+});
+
+
+$("changeAdm").addEventListener("click", () => {
+  prepareAdmNew();
+  $("admCurrent").textContent = "Nuevo ADM Principal";
+});
+
+$("admEmail").addEventListener("input", () => {
+  resetAdmValidation();
+});
+
+$("validateAdm").addEventListener("click", () => {
+  const email = clean($("admEmail").value).toLowerCase();
+
+  if (!email) {
+    setAdmMessage("Captura el correo del ADM Principal.", "error");
+    return;
+  }
+
+  $("validateAdm").disabled = true;
+  setAdmMessage("Validando…");
+
+  send("SYS_EO_VALIDATE_ADM", { email });
+});
+
+$("enterAdmSys").addEventListener("click", () => {
+  const current = items.find((item) => item.id === selectedId);
+
+  if (!current) {
+    setMessage("No fue posible identificar la EO seleccionada.", "error");
+    return;
+  }
+
+  if (!currentAdmSys || !currentAdmSys.usrId) {
+    setMessage("La EO seleccionada no tiene admSYS asignado.", "error");
+    return;
+  }
+
+  send("SYS_EO_ENTER_AS_ADM_SYS", {
+    id: clean(current.id),
+    app: normalizeToken(current.app, 30),
+    codigoEO: clean(current.codigoEO),
+    idEO: normalizeToken(current.idEO, 20)
+  });
+});
+
+$("changeAdmSys").addEventListener("click", () => {
+  prepareAdmSysNew();
+  $("admSysCurrent").textContent = "Nuevo admSYS";
+});
+
+$("admSysEmail").addEventListener("input", () => {
+  resetAdmSysValidation();
+});
+
+$("validateAdmSys").addEventListener("click", () => {
+  const email = clean($("admSysEmail").value).toLowerCase();
+
+  if (!email) {
+    setAdmSysMessage("Captura el correo del admSYS.", "error");
+    return;
+  }
+
+  $("validateAdmSys").disabled = true;
+  setAdmSysMessage("Validando…");
+
+  send("SYS_EO_VALIDATE_ADM_SYS", { email });
+});
+
+$("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const limiteUsuariosRaw = clean($("limiteUsuarios").value);
+  const limiteDocumentosRaw = clean($("limiteDocumentos").value);
+  const limiteRolesRaw = clean($("limiteRoles").value);
+  const limiteTiposEventoRaw = clean($("limiteTiposEvento").value);
+
+  const limiteUsuarios = limiteUsuariosRaw === ""
+    ? null
+    : Number(limiteUsuariosRaw);
+
+  const limiteDocumentos = limiteDocumentosRaw === ""
+    ? null
+    : Number(limiteDocumentosRaw);
+
+  const limiteRoles = limiteRolesRaw === ""
+    ? null
+    : Number(limiteRolesRaw);
+
+  const limiteTiposEvento = limiteTiposEventoRaw === ""
+    ? null
+    : Number(limiteTiposEventoRaw);
+
+  const payload = {
+    id: mode === "EDIT" ? selectedId : "",
+    app: normalizeToken($("app").value, 30),
+    nombre: clean($("nombre").value),
+    nombreVisible: clean($("nombreVisible").value),
+    idEO: normalizeToken($("idEO").value, 20),
+    codigoAcceso: clean($("codigoAcceso").value),
+    usuariosIlimitados: $("modalidadUsuarios").value === "LIBRE",
+    limiteUsuarios,
+    limiteCanalesVirtuales: $("limiteCanalesVirtuales").value===""?null:Number($("limiteCanalesVirtuales").value),
+    limiteCanalesDigitales: $("limiteCanalesDigitales").value===""?null:Number($("limiteCanalesDigitales").value),
+    habilitacionManual: normalizeToken($("app").value,30)==="TVD"&&$("servicioTvd").value==="MANUAL",
+    limiteDocumentos,
+    limiteRoles,
+    limiteTiposEvento,
+    evidenciasBit: $("evidenciasBit").value === "SI",
+    carpetaAvataresId: clean($("carpetaAvataresId").value),
+    carpetaEvidenciasId: clean($("carpetaEvidenciasId").value),
+    localizable: $("localizable").checked,
+    activo: $("activo").checked,
+    admPrincipal: admValidated ? {
+      memberId: admValidated.memberId,
+      email: clean($("admEmail").value).toLowerCase(),
+      nombre: clean($("admNombre").value),
+      apellidoPaterno: clean($("admApellidoPaterno").value),
+      apellidoMaterno: clean($("admApellidoMaterno").value),
+      nombreVisible: clean($("admNombreVisible").value),
+      telefono: clean($("admWhatsapp").value)
+    } : null,
+    admSys: admSysValidated ? {
+      memberId: admSysValidated.memberId,
+      email: clean($("admSysEmail").value).toLowerCase(),
+      nombre: clean($("admSysNombre").value),
+      apellidoPaterno: clean($("admSysApellidoPaterno").value),
+      apellidoMaterno: clean($("admSysApellidoMaterno").value),
+      nombreVisible: clean($("admSysNombreVisible").value),
+      telefono: clean($("admSysWhatsapp").value)
+    } : null
+  };
+
+  if (!payload.app || !payload.nombre || !payload.idEO) {
+    setMessage("Selecciona APP y completa Nombre e ID EO.", "error");
+    return;
+  }
+
+  if (!payload.usuariosIlimitados && (!Number.isInteger(limiteUsuarios) || limiteUsuarios < 0)) {
+    setMessage("Captura el límite de usuarios como número entero mayor o igual a 0.", "error");
+    $("limiteUsuarios").focus();
+    return;
+  }
+
+  if (!Number.isInteger(limiteDocumentos) || limiteDocumentos < 0) {
+    setMessage("Captura el límite de documentos como número entero mayor o igual a 0.", "error");
+    $("limiteDocumentos").focus();
+    return;
+  }
+
+  if (!Number.isInteger(limiteRoles) || limiteRoles < 0 || limiteRoles > 26) {
+    setMessage("Captura el límite de roles como número entero entre 0 y 26.", "error");
+    $("limiteRoles").focus();
+    return;
+  }
+
+  if (!Number.isInteger(limiteTiposEvento) || limiteTiposEvento < 0) {
+    setMessage("Captura el límite de Tipos de Evento BIT como número entero mayor o igual a 0.", "error");
+    $("limiteTiposEvento").focus();
+    return;
+  }
+
+  if (mode === "NEW") {
+    if (!admValidated) {
+      setMessage("Valida el correo del ADM Principal.", "error");
+      return;
+    }
+
+    if (
+      !payload.admPrincipal.nombre ||
+      !payload.admPrincipal.apellidoPaterno ||
+      !payload.admPrincipal.apellidoMaterno ||
+      !payload.admPrincipal.nombreVisible ||
+      !payload.admPrincipal.telefono
+    ) {
+      setMessage("Completa nombre, apellidos, nombre para mostrar y WhatsApp del ADM Principal.", "error");
+      return;
+    }
+
+    if (!admSysValidated) {
+      setMessage("Valida el correo del admSYS.", "error");
+      return;
+    }
+
+    if (
+      !payload.admSys.nombre ||
+      !payload.admSys.apellidoPaterno ||
+      !payload.admSys.apellidoMaterno ||
+      !payload.admSys.nombreVisible ||
+      !payload.admSys.telefono
+    ) {
+      setMessage("Completa nombre, apellidos, nombre para mostrar y WhatsApp del admSYS.", "error");
+      return;
+    }
+  }
+
+  if (mode === "EDIT" && admChangeMode && admValidated) {
+    if (
+      !payload.admPrincipal.nombre ||
+      !payload.admPrincipal.apellidoPaterno ||
+      !payload.admPrincipal.apellidoMaterno ||
+      !payload.admPrincipal.nombreVisible ||
+      !payload.admPrincipal.telefono
+    ) {
+      setMessage("Completa nombre, apellidos, nombre para mostrar y WhatsApp del nuevo ADM Principal.", "error");
+      return;
+    }
+  }
+
+  if (mode === "EDIT" && admSysChangeMode && admSysValidated) {
+    if (
+      !payload.admSys.nombre ||
+      !payload.admSys.apellidoPaterno ||
+      !payload.admSys.apellidoMaterno ||
+      !payload.admSys.nombreVisible ||
+      !payload.admSys.telefono
+    ) {
+      setMessage("Completa nombre, apellidos, nombre para mostrar y WhatsApp del nuevo admSYS.", "error");
+      return;
+    }
+  }
+
+  $("save").disabled = true;
+
+  setMessage(
+    mode === "EDIT"
+      ? "Actualizando…"
+      : "Guardando…"
+  );
+
+  send("SYS_EO_SAVE", payload);
+});
+
+
+function sugerirNombreVisible(nombreId, paternoId, visibleId) {
+  const nombre = clean($(nombreId).value);
+  const paterno = clean($(paternoId).value);
+  const primerNombre = nombre.split(/\s+/).filter(Boolean)[0] || "";
+  const sugerencia = [primerNombre, paterno].filter(Boolean).join(" ");
+
+  if (!clean($(visibleId).value) || $(visibleId).dataset.auto === "1") {
+    $(visibleId).value = sugerencia;
+    $(visibleId).dataset.auto = "1";
+  }
+}
+
+$("admNombre").addEventListener("input", () => {
+  sugerirNombreVisible("admNombre", "admApellidoPaterno", "admNombreVisible");
+});
+$("admApellidoPaterno").addEventListener("input", () => {
+  sugerirNombreVisible("admNombre", "admApellidoPaterno", "admNombreVisible");
+});
+$("admNombreVisible").addEventListener("input", () => {
+  $("admNombreVisible").dataset.auto = "0";
+});
+
+$("admSysNombre").addEventListener("input", () => {
+  sugerirNombreVisible("admSysNombre", "admSysApellidoPaterno", "admSysNombreVisible");
+});
+$("admSysApellidoPaterno").addEventListener("input", () => {
+  sugerirNombreVisible("admSysNombre", "admSysApellidoPaterno", "admSysNombreVisible");
+});
+$("admSysNombreVisible").addEventListener("input", () => {
+  $("admSysNombreVisible").dataset.auto = "0";
+});
+
+window.addEventListener("message", (event) => {
+  const message = event.data || {};
+
+  if (message.source !== "SYS_VELO_EO") return;
+
+  const payload = message.payload || {};
+
+  switch (message.type) {
+
+    case "SYS_EO_APPS":
+      apps = Array.isArray(payload.items)
+        ? payload.items
+        : [];
+
+      renderApps(
+        mode === "EDIT"
+          ? $("app").value
+          : ""
+      );
+
+      if (!apps.length && mode !== "EDIT") {
+        setMessage("No hay APPs activas disponibles.", "error");
+      }
+      break;
+
+    case "SYS_EO_LIST":
+      items = Array.isArray(payload.items)
+        ? payload.items
+        : [];
+
+      renderList();
+      break;
+
+    case "SYS_EO_DETAIL":
+      openDetail(payload.eo || {});
+      break;
+
+    case "SYS_EO_VALIDATE_ADM_RESULT":
+      $("validateAdm").disabled = false;
+
+      if (!payload.ok) {
+        resetAdmValidation();
+        setAdmMessage(payload.mensaje || "No fue posible validar el correo.", "error");
+        break;
+      }
+
+      admValidated = {
+        memberId: clean(payload.memberId),
+        email: clean(payload.email).toLowerCase()
+      };
+
+      $("admEmail").value = admValidated.email;
+      $("admData").classList.remove("hidden");
+      setAdmMessage("Miembro Wix validado.", "ok");
+      break;
+
+    case "SYS_EO_VALIDATE_ADM_SYS_RESULT":
+      $("validateAdmSys").disabled = false;
+
+      if (!payload.ok) {
+        resetAdmSysValidation();
+        setAdmSysMessage(payload.mensaje || "No fue posible validar el correo.", "error");
+        break;
+      }
+
+      admSysValidated = {
+        memberId: clean(payload.memberId),
+        email: clean(payload.email).toLowerCase()
+      };
+
+      $("admSysEmail").value = admSysValidated.email;
+      $("admSysData").classList.remove("hidden");
+      setAdmSysMessage("Miembro Wix validado.", "ok");
+      break;
+
+    case "SYS_EO_SET_ADM_SYS_RESULT":
+      $("save").disabled = false;
+      setMessage(payload.mensaje || "", payload.ok ? "ok" : "error");
+
+      if (payload.ok && payload.eo) {
+        openDetail(payload.eo);
+      }
+      break;
+
+    case "SYS_EO_SET_ADM_RESULT":
+      $("save").disabled = false;
+      setMessage(payload.mensaje || "", payload.ok ? "ok" : "error");
+
+      if (payload.ok && payload.eo) {
+        openDetail(payload.eo);
+      }
+      break;
+
+    case "SYS_EO_SAVE_RESULT":
+      $("save").disabled = false;
+
+      setMessage(
+        payload.mensaje || "",
+        payload.ok ? "ok" : "error"
+      );
+      break;
+
+    case "SYS_EO_ERROR":
+      $("save").disabled = false;
+
+      setMessage(
+        payload.mensaje || "Ocurrió un error.",
+        "error"
+      );
+      break;
+  }
+});
+
+send("SYS_EO_READY");
+</script>
+
+</body>
+</html>
