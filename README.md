@@ -61,6 +61,8 @@ El módulo público `sysAccesoPanel.js` conecta los HTML compartidos de Gestión
 
 Los usan NEXUS y LOT. Desde v0.1.9 / v0.4.10 cada APP puede mandar en `CONTEXT`: `opciones.planesDePago:false` (oculta Plan de pago), `terminos` (`usuario`/`usuarios`, p. ej. jugador/jugadores) y, en Gestión de acceso, `codigoLocalizacion` (lo muestra para compartirlo). Si no los manda, se ven igual que antes.
 
+Contraste directo con el editor Wix (25-12-2026): en `LOT_Panel`, `#htmlGestionAcceso` v0.1.10 coincide exactamente con GitHub y `#htmlGestionUsuarios` v0.4.10 coincide salvo el salto de línea final. `NEX_Panel` muestra versiones anteriores (Acceso v0.1.8 y Usuarios v0.4.9); no sustituir las fuentes canónicas por estas copias. LOT utiliza su propio cableado Velo v2.2.0 para esos componentes; no asumir que todos los paneles usan `public/sysAccesoPanel.js`. Estado de publicación no comprobado.
+
 ## Módulo comercial (Wix Pricing Plans)
 
 | Archivo | Destino en Wix |
