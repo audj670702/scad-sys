@@ -14,7 +14,11 @@ Fuente de referencia: copias entregadas por el responsable; publicación indepen
 
 Esquemas CMS de identidad y acceso: [cms-aut-ctx.json](cms-aut-ctx.json), obtenidos directamente del sitio Wix SCaD el 25-12-2026. Contiene campos, tipos, relaciones, revisiones y permisos de `SCaD_USR`, `SCaD_EO`, `SCaD_CodigosAcceso` y `MNS_Apps` (90 campos incluidos los de sistema). No contiene registros reales ni credenciales.
 
-Pendiente: `SCaD_AuthBridge`, referenciada en `scadUsr.web.js`, no se localizó en el catálogo completo de colecciones del sitio. Confirmar su situación antes de intervenir ese flujo. También quedan pendientes las interfaces administrativas SYS y la vigencia de otros archivos.
+Pendiente: `SCaD_AuthBridge`, referenciada en `scadUsr.web.js`, no se localizó en el catálogo completo de colecciones del sitio. Confirmar su situación antes de intervenir ese flujo. También queda pendiente la vigencia de otros archivos.
+
+### Administración central y ADM-EO
+
+El 25-12-2026 se incorporaron cinco fuentes recuperadas del editor de Wix: Velo de `SYS_Panel` v0.7.7, TopBar v0.5.1, accesos del panel v1.4.9, Gestión EO v0.5.3 y `public/sysAccesoPanel.js` v0.1.0. Consultar [Panel de administración central SYS](../README.md#panel-de-administración-central-sys). Las dos interfaces HTML compartidas del ADM-EO ya estaban en GitHub (Gestión de acceso y Gestión de usuarios); falta contrastar sus fuentes con Wix. No se ha comprobado publicación ni ejecutado pruebas funcionales. Capacitación, Asistente IA y configuración TVD se completarán por bloques.
 
 No se declara vigente ningún código por su sola presencia en GitHub.
 
