@@ -3,7 +3,7 @@ SYS · Capa común de la plataforma SCaD (uso interno)
 
 Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada archivo indica su destino en Wix.
 
-Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes de intervenir. Las versiones de `sys.web.js`, `nexusAuth.js`, `sysPerfilCore.js`, `tvdComercial.js` y el Velo de `/sys-autenticacion` fueron suministradas por el responsable desde Wix el 25-12-2026; no se ha comprobado independientemente su publicación ni la vigencia de los demás archivos.
+Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes de intervenir. Las versiones de `sys.web.js`, `nexusAuth.js`, `sysPerfilCore.js`, `tvdComercial.js`, `scadUsr.web.js`, `sysToken.web.js` y el Velo de `/sys-autenticacion` fueron suministradas por el responsable desde Wix el 25-12-2026; no se ha comprobado independientemente su publicación ni la vigencia de los demás archivos.
 
 ## Backend global SYS
 
@@ -13,6 +13,8 @@ Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes d
 | `backend/nexusAuth.js` v0.1.5 | `backend/nexusAuth.js` |
 | `backend/sysPerfilCore.js` v0.2.0 | `backend/sysPerfilCore.js` |
 | `backend/tvdComercial.js` v1.3.0 | `backend/tvdComercial.js` |
+| `backend/scadUsr.web.js` v0.5.11 | `backend/scadUsr.web.js` |
+| `backend/sysToken.web.js` v0.1.3 | `backend/sysToken.web.js` |
 
 EO, USR, política de acceso, códigos individuales, prealta y gestión de usuarios del Panel ADM-EO, para todas las APPs (NEXUS, GESTIÓN, LOT…). Cada APP llama las mismas funciones con su `app`.
 
@@ -27,7 +29,9 @@ Dependencias locales directas de `sys.web.js`: `nexusAuth`, `sysPerfilCore` y `t
 |---|---|
 | `pages/sys-autenticacion.js` v0.1.12 | Velo de `/sys-autenticacion` |
 
-Versión efectiva indicada por la constante `VERSION` (el encabezado conserva v0.1.0). La página gestiona login/logout, selección y registro de contexto de usuario y retorno a la aplicación con token SYS cuando corresponde. Depende de `backend/scadUsr.web` y `backend/sysToken.web` (pendientes de incorporar), Wix Members y Pricing Plans frontend, y los componentes `#htmlAutenticacion` y `#htmlRegistroUSR`. Pendiente revisar también el flujo de renovación en `http-functions.js`.
+Versión efectiva indicada por la constante `VERSION` (el encabezado conserva v0.1.0). La página gestiona login/logout, selección y registro de contexto de usuario y retorno a la aplicación con token SYS cuando corresponde. Depende de `backend/scadUsr.web` y `backend/sysToken.web` (incorporados), Wix Members y Pricing Plans frontend, y los componentes `#htmlAutenticacion` y `#htmlRegistroUSR`. Pendiente recuperar los dos componentes HTML y revisar el flujo de renovación en `http-functions.js`.
+
+`scadUsr.web.js` centraliza la resolución y registro de USR/EO, validación de admisión y puente temporal Wix→PWA (`SCaD_AuthBridge`); utiliza Wix Data, Members y Pricing Plans. `sysToken.web.js` emite tokens a partir de la sesión Wix y un contexto USR activo, mediante `getUsrContext` y `signNexusToken`.
 
 ## Componentes HTML del Panel ADM-EO (compartidos)
 
