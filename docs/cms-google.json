@@ -1,0 +1,357 @@
+{
+  "modulo": "SYS · Servicios Google Drive y Google Calendar",
+  "fuente": "Wix Data Collections API · sitio SCaD (scad.mx)",
+  "fechaConsulta": "2026-12-25",
+  "alcance": "Esquemas y permisos; sin registros, valores de campos, tokens, verificadores OAuth, índices ni credenciales.",
+  "collections": [
+    {
+      "id": "SCaD_GoogleConexiones",
+      "displayName": "SCaD Google Conexiones",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "eoId",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-10-23T22:14:49.640Z",
+      "fields": [
+        {
+          "key": "eoId",
+          "displayName": "EO Id",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "codigoEO",
+          "displayName": "Código EO",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "cuentaEmail",
+          "displayName": "Cuenta conectada",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "carpetaRaizId",
+          "displayName": "Carpeta raíz Id",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "carpetaRaizNombre",
+          "displayName": "Carpeta raíz nombre",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "autorizacion",
+          "displayName": "Autorización Google (cifrada)",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": true
+        },
+        {
+          "key": "permisos",
+          "displayName": "Permisos",
+          "type": "ARRAY_STRING",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "estado",
+          "displayName": "Estado",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "ultimoError",
+          "displayName": "Último error",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "conectadoPorUsrId",
+          "displayName": "Conectado por USR Id",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaConexion",
+          "displayName": "Fecha conexión",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaActualizacion",
+          "displayName": "Fecha actualización",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "SCaD_GCalConexiones",
+      "displayName": "SCaD_GCalConexiones",
+      "collectionType": "NATIVE",
+      "revision": "12",
+      "displayField": "title",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "PRIVILEGED",
+        "itemInsert": "PRIVILEGED",
+        "itemUpdate": "PRIVILEGED",
+        "itemRemove": "PRIVILEGED"
+      },
+      "updatedDate": "2026-11-10T03:29:52.915Z",
+      "fields": [
+        {
+          "key": "title",
+          "displayName": "Title",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "app",
+          "displayName": "app",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "eoId",
+          "displayName": "eoId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "usrId",
+          "displayName": "usrId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "memberId",
+          "displayName": "memberId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "googleSubject",
+          "displayName": "googleSubject",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "estado",
+          "displayName": "estado",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "tokenCifrado",
+          "displayName": "tokenCifrado",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "autorizadoEn",
+          "displayName": "autorizadoEn",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "calendarId",
+          "displayName": "calendarId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Identificador del calendario secundario de GESTIÓN en Google."
+        },
+        {
+          "key": "calendarProvision",
+          "displayName": "calendarProvision",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Marca interna que evita crear otro calendario si Google no confirma la primera solicitud."
+        }
+      ]
+    },
+    {
+      "id": "SCaD_GCalOAuthEstados",
+      "displayName": "SCaD_GCalOAuthEstados",
+      "collectionType": "NATIVE",
+      "revision": "6",
+      "displayField": "title",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "PRIVILEGED",
+        "itemInsert": "PRIVILEGED",
+        "itemUpdate": "PRIVILEGED",
+        "itemRemove": "PRIVILEGED"
+      },
+      "updatedDate": "2026-11-10T02:50:22.126Z",
+      "fields": [
+        {
+          "key": "title",
+          "displayName": "Title",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "identidad",
+          "displayName": "identidad",
+          "type": "OBJECT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "verifier",
+          "displayName": "verifier",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "expiraEn",
+          "displayName": "expiraEn",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "generacion",
+          "displayName": "generacion",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Identificador interno de la versión de la conexión con Google Calendar. GESTIÓN lo actualiza automáticamente al conectar o desconectar para impedir que una autorización anterior se aplique a la conexión actual. Déjalo vacío al crear el campo."
+        }
+      ]
+    }
+  ]
+}
