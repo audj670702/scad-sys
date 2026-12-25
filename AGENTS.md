@@ -1,5 +1,5 @@
 # SCaD · Premisas generales de desarrollo asistido por IA
-Versión 1.0 · Aplicación inicial: SYS
+Versión 1.1 · Aplicación inicial: SYS
 
 ## 1. Contexto y fuentes
 - Antes de intervenir, leer este archivo, README.md y únicamente la documentación y código pertinentes. No depender del historial de conversaciones como fuente técnica.
@@ -14,6 +14,7 @@ Versión 1.0 · Aplicación inicial: SYS
 
 ## 3. Arquitectura y estándares
 - Reutilizar servicios y componentes oficiales de SCaD; respetar sus contratos y versiones. No duplicar autenticación, autorización o lógica transversal sin justificación.
+- Aplicar los [criterios de transversalidad definidos para la Suite](docs/README.md#transversalidad-definida-para-la-suite-scad) al diseñar o intervenir las integraciones correspondientes. No declarar otros módulos transversales ni iniciar migraciones masivas sin autorización.
 - Respetar identidad, contexto APP/EO, roles, permisos y reglas de negocio. Validar autorizaciones en backend; no confiar en identidad declarada por el cliente.
 - Mantener consistencia de UI con los estándares y componentes existentes; no presentar controles inhabilitados como operativos. Informar requisitos o restricciones de forma contextual.
 - No almacenar secretos, tokens, credenciales ni datos personales innecesarios en el repositorio o documentación.
