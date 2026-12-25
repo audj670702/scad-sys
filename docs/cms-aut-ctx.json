@@ -1,0 +1,793 @@
+{
+  "modulo": "SYS · AUT + CTX",
+  "fuente": "Wix Data Collections API · sitio SCaD (scad.mx)",
+  "fechaConsulta": "2026-12-25",
+  "alcance": "Esquemas y permisos de colecciones; no incluye registros, valores de campos, índices ni credenciales.",
+  "collections": [
+    {
+      "id": "SCaD_USR",
+      "displayName": "SCaD_USR",
+      "collectionType": "NATIVE",
+      "revision": "7",
+      "displayField": "nombreCompleto",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-11-25T05:44:35.772Z",
+      "fields": [
+        {
+          "key": "ultimaVerificacionAcceso",
+          "displayName": "Última verificación de acceso",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Fecha y hora de la última confirmación del estado de acceso realizada por la APP."
+        },
+        {
+          "key": "apps",
+          "displayName": "APPs vinculadas",
+          "type": "MULTI_REFERENCE",
+          "typeMetadata": {
+            "multiReference": {
+              "referencedCollectionId": "MNS_Apps",
+              "referencingFieldKey": "usrVinculados",
+              "referencingDisplayName": "USR vinculados"
+            }
+          },
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "roles",
+          "displayName": "Roles",
+          "type": "ARRAY_STRING",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Roles estándar SCaD: USU, ADM, A, B, C"
+        },
+        {
+          "key": "activoCodigo",
+          "displayName": "Activo Código",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Estado persistente de autorización por código/EO. Editable por el ADM EO mediante Gestión de Usuarios."
+        },
+        {
+          "key": "activoPricing",
+          "displayName": "Activo Pricing",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Estado de autorización por Wix Pricing. Lo gobierna el sistema."
+        },
+        {
+          "key": "codigoUSR",
+          "displayName": "Código USR",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "codigoContexto",
+          "displayName": "Código Contexto",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "memberId",
+          "displayName": "Member ID Wix",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "app",
+          "displayName": "APP",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "enteOperador",
+          "displayName": "enteOperador",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "nombre",
+          "displayName": "Nombre",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "apellidoPaterno",
+          "displayName": "Apellido Paterno",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "apellidoMaterno",
+          "displayName": "Apellido Materno",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "nombreCompleto",
+          "displayName": "Nombre Completo",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "nombreVisible",
+          "displayName": "Nombre Visible",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "email",
+          "displayName": "Email",
+          "type": "EMAIL",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "telefono",
+          "displayName": "Teléfono",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "avatar",
+          "displayName": "Avatar",
+          "type": "IMAGE",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "activo",
+          "displayName": "Activo",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaAlta",
+          "displayName": "Fecha Alta",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaBaja",
+          "displayName": "Fecha Baja",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaActualizacion",
+          "displayName": "Fecha Actualización",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "SCaD_EO",
+      "displayName": "SCaD_EO",
+      "collectionType": "NATIVE",
+      "revision": "29",
+      "displayField": "nombre",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-10-23T22:14:51.503Z",
+      "fields": [
+        {
+          "key": "admPrincipal",
+          "displayName": "ADM Principal",
+          "type": "REFERENCE",
+          "typeMetadata": {
+            "reference": {
+              "referencedCollectionId": "SCaD_USR"
+            }
+          },
+          "systemField": false,
+          "required": false,
+          "encrypted": false,
+          "description": "USR responsable administrativo actual de la EO ante Sistema SCaD. No determina SCaD_USR.activo."
+        },
+        {
+          "key": "limiteProyectos",
+          "displayName": "limiteProyectos",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "carpetaAvataresId",
+          "displayName": "Carpeta Avatares ID",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "carpetaEvidenciasId",
+          "displayName": "carpetaEvidenciasId",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "pricingPlanIds",
+          "displayName": "Planes Pricing",
+          "type": "ARRAY_STRING",
+          "systemField": false,
+          "encrypted": false,
+          "description": "IDs técnicos de Wix Pricing Plans autorizados por el ADM EO para esta APP/EO. La selección se administra desde Gestión de acceso."
+        },
+        {
+          "key": "codigoEO",
+          "displayName": "Código EO",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "codigoContexto",
+          "displayName": "Código contexto",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "codigoCliente",
+          "displayName": "Código cliente",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "app",
+          "displayName": "APP",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "nombre",
+          "displayName": "Nombre",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "nombreVisible",
+          "displayName": "Nombre visible",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "codigoAcceso",
+          "displayName": "Código de acceso",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "localizable",
+          "displayName": "Localizable",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "required": false,
+          "encrypted": false
+        },
+        {
+          "key": "activo",
+          "displayName": "Activo",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "fechaAlta",
+          "displayName": "Fecha de alta",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaBaja",
+          "displayName": "Fecha de baja",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaActualizacion",
+          "displayName": "Fecha de actualización",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "logoEo",
+          "displayName": "logoEo",
+          "type": "IMAGE",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "descripcionEo",
+          "displayName": "descripcionEo",
+          "type": "RICH_TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "limiteUsuarios",
+          "displayName": "limiteUsuarios",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "limiteDocumentos",
+          "displayName": "limiteDocumentos",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "logoEO",
+          "displayName": "Logoeo",
+          "type": "URL",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "modoAcceso",
+          "displayName": "Modoacceso",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "accesoCodigo",
+          "displayName": "Accesocodigo",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "accesoPricing",
+          "displayName": "Accesopricing",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "usuariosIlimitados",
+          "displayName": "usuariosIlimitados",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "admSys",
+          "displayName": "admSYS",
+          "type": "REFERENCE",
+          "typeMetadata": {
+            "reference": {
+              "referencedCollectionId": "SCaD_USR"
+            }
+          },
+          "systemField": false,
+          "encrypted": false,
+          "description": "Acceso maestro de usuario de sistema"
+        },
+        {
+          "key": "limiteRoles",
+          "displayName": "limiteRoles",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Identificados técnicamente como A,B,C......"
+        },
+        {
+          "key": "programasAutorizados",
+          "displayName": "programasAutorizados",
+          "type": "ARRAY",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Programas permitidos a la EO para enrolar a sus usuarios."
+        },
+        {
+          "key": "programasConfiguracion",
+          "displayName": "programasConfiguracion",
+          "type": "ARRAY",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Límite de registros permitidos por programa autorizado para inscribir."
+        },
+        {
+          "key": "evidenciasBit",
+          "displayName": "Evidenciasbit",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "limiteTiposEvento",
+          "displayName": "Limitetiposevento",
+          "type": "NUMBER",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "accesoDirecto",
+          "displayName": "accesoDirecto",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Usuario en pre-registro.   Su memberId se actualiza cuando entra por primera vez."
+        }
+      ]
+    },
+    {
+      "id": "SCaD_CodigosAcceso",
+      "displayName": "SCaD_CodigosAcceso",
+      "collectionType": "NATIVE",
+      "revision": "1",
+      "displayField": "codigo",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-09-15T16:37:03.406Z",
+      "fields": [
+        {
+          "key": "codigo",
+          "displayName": "Código",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "app",
+          "displayName": "APP",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "enteOperador",
+          "displayName": "Ente Operador",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "activo",
+          "displayName": "Activo",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "usado",
+          "displayName": "Usado",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "memberIdUso",
+          "displayName": "Member ID de uso",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaAlta",
+          "displayName": "Fecha de alta",
+          "type": "DATETIME",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "fechaVencimiento",
+          "displayName": "Fecha de vencimiento",
+          "type": "DATETIME",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "fechaUso",
+          "displayName": "Fecha de uso",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "fechaRevocacion",
+          "displayName": "Fecha de revocación",
+          "type": "DATETIME",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "referencia",
+          "displayName": "Referencia",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        }
+      ]
+    },
+    {
+      "id": "MNS_Apps",
+      "displayName": "MNS Apps",
+      "collectionType": "NATIVE",
+      "revision": "11",
+      "displayField": "nombre",
+      "permissions": {
+        "insert": "ADMIN",
+        "update": "ADMIN",
+        "remove": "ADMIN",
+        "read": "ADMIN"
+      },
+      "dataPermissions": {
+        "itemRead": "CMS_EDITOR",
+        "itemInsert": "CMS_EDITOR",
+        "itemUpdate": "CMS_EDITOR",
+        "itemRemove": "CMS_EDITOR"
+      },
+      "updatedDate": "2026-11-25T05:44:35.772Z",
+      "fields": [
+        {
+          "key": "origen",
+          "displayName": "Origen autorizado",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false,
+          "description": "Origen autorizado para conexión de la APP con SCaD MNS"
+        },
+        {
+          "key": "nombre",
+          "displayName": "Nombre",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "appKey",
+          "displayName": "App Key",
+          "type": "TEXT",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "descripcion",
+          "displayName": "Descripción",
+          "type": "TEXT",
+          "systemField": false,
+          "required": false,
+          "encrypted": false
+        },
+        {
+          "key": "activo",
+          "displayName": "Activo",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "required": true,
+          "encrypted": false
+        },
+        {
+          "key": "_id",
+          "displayName": "ID",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_createdDate",
+          "displayName": "Created Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_updatedDate",
+          "displayName": "Updated Date",
+          "type": "DATETIME",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "_owner",
+          "displayName": "Owner",
+          "type": "TEXT",
+          "systemField": true,
+          "encrypted": false
+        },
+        {
+          "key": "eoPredeterminado",
+          "displayName": "Eopredeterminado",
+          "type": "BOOLEAN",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "modoEO",
+          "displayName": "Modoeo",
+          "type": "TEXT",
+          "systemField": false,
+          "encrypted": false
+        },
+        {
+          "key": "usrVinculados",
+          "displayName": "USR vinculados",
+          "type": "MULTI_REFERENCE",
+          "typeMetadata": {
+            "multiReference": {
+              "referencedCollectionId": "SCaD_USR",
+              "referencingFieldKey": "apps",
+              "referencingDisplayName": "APPs vinculadas"
+            }
+          },
+          "systemField": false,
+          "encrypted": false
+        }
+      ]
+    }
+  ],
+  "pendientes": [
+    {
+      "id": "SCaD_AuthBridge",
+      "referencia": "backend/scadUsr.web.js",
+      "estado": "NO_LOCALIZADA",
+      "evidencia": "La consulta individual devolvió INVALID_ARGUMENT. No figura en el catálogo completo de 308 colecciones del sitio consultado.",
+      "nota": "No inferir esquema ni crear colección; confirmar si el flujo sigue en uso y dónde está configurado."
+    }
+  ]
+}
