@@ -5,6 +5,10 @@ Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada arch
 
 Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes de intervenir. Las versiones de `sys.web.js`, `nexusAuth.js`, `sysPerfilCore.js`, `tvdComercial.js`, `scadUsr.web.js`, `sysToken.web.js`, el Velo de `/sys-autenticacion`, `sysAutenticacion.html`, `sysRegistroUSR.html`, `http-functions.js`, `sysComercial.js` y `sysComercialCore.js` fueron suministradas por el responsable desde Wix el 25-12-2026; no se ha comprobado independientemente su publicación ni la vigencia de los demás archivos.
 
+## Integraciones transversales de la Suite
+
+La transversalidad definida comprende el Asistente IA, los servicios de integración Google Drive y Google Calendar, y el Monitor TVD. Consultar los [criterios aprobados y referencias de integración](docs/README.md#transversalidad-definida-para-la-suite-scad) antes de desarrollar o intervenir estas funciones. Las demás candidaturas requieren confirmación de alcance.
+
 ## Backend global SYS
 
 | Archivo | Destino en Wix |
