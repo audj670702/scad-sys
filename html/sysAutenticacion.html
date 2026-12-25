@@ -1,0 +1,138 @@
+<!-- SCaD SYS · #htmlAutenticacion v0.1.1 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SCaD · Acceso</title>
+<style>
+:root{--p:#2563eb;--t:#172033;--m:#64748b;--line:#dbe3ef}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--t);background:transparent}
+body{min-height:100vh;display:grid;place-items:center;padding:8px 12px}
+.access{width:min(100%,290px);text-align:center}
+.identity{margin:0 0 7px}.name{font-size:13px;line-height:1.2;font-weight:700}
+.email{margin-top:1px;font-size:11px;line-height:1.2;color:var(--m)}
+.note{min-height:15px;margin:0 0 9px;font-size:11.5px;line-height:1.3;color:var(--m)}
+.login,.enter{display:inline-block;min-width:136px;border:0;border-radius:6px;padding:7px 13px;background:var(--p);color:#fff;font:inherit;font-size:12px;line-height:1.2;font-weight:700;cursor:pointer}
+.login:disabled,.enter:disabled{opacity:.5;cursor:not-allowed}
+.context{margin:0 auto 9px;text-align:left}
+.context label{display:block;margin:0 0 4px;font-size:10.5px;font-weight:700;color:var(--m)}
+.context-row{display:flex;gap:6px;align-items:center}
+.context select{min-width:0;flex:1;height:30px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 7px;color:var(--t);font:inherit;font-size:11.5px;outline:none}
+.context select:focus{border-color:var(--p)}
+.enter{min-width:auto;white-space:nowrap}
+.ui-version{margin-top:6px;font-size:9px;line-height:1;color:#94a3b8;user-select:none}
+</style>
+</head>
+<body>
+<section class="access">
+  <div id="identity" class="identity" hidden>
+    <div id="name" class="name"></div>
+    <div id="email" class="email"></div>
+  </div>
+
+  <p id="note" class="note">Valida tu sesión para continuar.</p>
+
+  <div id="context" class="context" hidden>
+    <label for="eo">Operadora de la app</label>
+    <div class="context-row">
+      <select id="eo" aria-label="Operadora de la app">
+        <option value="">Seleccionar...</option>
+      </select>
+      <button id="enter" class="enter" type="button">Entrar</button>
+    </div>
+  </div>
+
+  <button id="login" class="login" type="button">Iniciar sesión</button>
+  <div class="ui-version">v0.1.1</div>
+</section>
+
+<script>
+const SOURCE='SYS_HTML_AUTH';
+const $=id=>document.getElementById(id);
+
+function send(type,payload={}){
+  parent.postMessage({source:SOURCE,type,payload},'*');
+}
+
+function renderContexts(items=[]){
+  const select=$('eo');
+  select.innerHTML='<option value="">Seleccionar...</option>';
+
+  (Array.isArray(items)?items:[]).forEach(item=>{
+    const value=String(item.enteOperador||item.codigoContexto||'').trim();
+    if(!value)return;
+
+    const option=document.createElement('option');
+    option.value=value;
+    option.textContent=String(item.nombreEO||value);
+    select.appendChild(option);
+  });
+}
+
+$('login').onclick=()=>{
+  $('login').disabled=true;
+  $('note').textContent='Abriendo sesión...';
+  send('SYS_AUTH_LOGIN');
+};
+
+$('enter').onclick=()=>{
+  const enteOperador=String($('eo').value||'').trim();
+
+  if(!enteOperador){
+    $('note').textContent='Selecciona una Operadora para continuar.';
+    return;
+  }
+
+  $('enter').disabled=true;
+  $('eo').disabled=true;
+  $('note').textContent='Validando acceso...';
+
+  send('SYS_AUTH_SELECT_CONTEXT',{enteOperador});
+};
+
+window.addEventListener('message',e=>{
+  const m=e.data||{};
+  if(m.source!=='SYS_VELO_AUTH')return;
+
+  const p=m.payload||{};
+
+  if(m.type==='SYS_AUTH_STATE'){
+    $('login').disabled=false;
+    $('enter').disabled=false;
+    $('eo').disabled=false;
+
+    if(p.sesionOk===true){
+      $('identity').hidden=false;
+      $('name').textContent=p.memberNombre||'Usuario';
+      $('email').textContent=p.memberEmail||'';
+      $('login').style.display='none';
+    }else{
+      $('identity').hidden=true;
+      $('login').style.display='inline-block';
+    }
+
+    if(p.requiereSeleccionEO===true){
+      renderContexts(p.contextos);
+      $('context').hidden=false;
+    }else{
+      $('context').hidden=true;
+      renderContexts([]);
+    }
+
+    $('note').textContent=p.mensajeSistema||'';
+  }
+
+  if(m.type==='SYS_AUTH_ERROR'){
+    $('login').disabled=false;
+    $('enter').disabled=false;
+    $('eo').disabled=false;
+    $('note').textContent=p.mensaje||'No fue posible validar la sesión.';
+  }
+});
+
+send('SYS_AUTH_READY');
+</script>
+</body>
+</html>
