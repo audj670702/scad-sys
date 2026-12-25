@@ -3,7 +3,7 @@ SYS · Capa común de la plataforma SCaD (uso interno)
 
 Código compartido por las APPs de SCaD que viven en el sitio scad.mx. Cada archivo indica su destino en Wix.
 
-Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes de intervenir. Las versiones de `sys.web.js` y `nexusAuth.js` fueron suministradas por el responsable desde Wix el 25-12-2026; no se ha comprobado independientemente su publicación ni la vigencia de los demás archivos.
+Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes de intervenir. Las versiones de `sys.web.js`, `nexusAuth.js` y `sysPerfilCore.js` fueron suministradas por el responsable desde Wix el 25-12-2026; no se ha comprobado independientemente su publicación ni la vigencia de los demás archivos.
 
 ## Backend global SYS
 
@@ -11,13 +11,14 @@ Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes d
 |---|---|
 | `backend/sys.web.js` v0.11.23 | `backend/sys.web.js` |
 | `backend/nexusAuth.js` v0.1.5 | `backend/nexusAuth.js` |
+| `backend/sysPerfilCore.js` v0.2.0 | `backend/sysPerfilCore.js` |
 
 EO, USR, política de acceso, códigos individuales, prealta y gestión de usuarios del Panel ADM-EO, para todas las APPs (NEXUS, GESTIÓN, LOT…). Cada APP llama las mismas funciones con su `app`.
 
 - **Cupo de usuarios:** sólo cuentan los USR activos. Asistencia SYS (`admSys`) no cuenta, salvo que sea también el ADM Principal (v0.11.18).
 - **Acceso libre (v0.11.19 / v0.1.10):** lo decide la EO en cualquier plan; no depende de `usuariosIlimitados`. El cupo (`limiteUsuarios`) sigue aplicando.
 
-Dependencias locales directas de `sys.web.js`: `nexusAuth`, `sysPerfilCore` y `tvdComercial`. Las dos últimas están pendientes de incorporar desde Wix. `nexusAuth.js` es exclusivamente backend; firma y verifica tokens de sesión SYS. El flujo de emisión/renovación (página `sys-autenticacion` y `http-functions.js`) queda pendiente de revisión.
+Dependencias locales directas de `sys.web.js`: `nexusAuth`, `sysPerfilCore` y `tvdComercial`. `tvdComercial` está pendiente de incorporar desde Wix. `sysPerfilCore.js` gestiona el perfil y utiliza Wix Members como fuente del avatar; depende de Wix Data, Wix Media, Wix Members v2 y Wix Auth. Sus funciones de modificación requieren identidad y autorización validadas por el llamador. `nexusAuth.js` es exclusivamente backend; firma y verifica tokens de sesión SYS. El flujo de emisión/renovación (página `sys-autenticacion` y `http-functions.js`) queda pendiente de revisión.
 
 ## Componentes HTML del Panel ADM-EO (compartidos)
 
