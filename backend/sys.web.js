@@ -1,5 +1,9 @@
+import { sysPerfilParaMostrar } from 'backend/sysPerfilCore';
 // =====================================================
-// backend/sys.web.js · v0.11.19
+// backend/sys.web.js · v0.11.23
+// v0.11.22: sincroniza referencias TVD al cambiar el ID de la EO.
+// v0.11.21: identidad fundamental para las operaciones SYS de TVD.
+// v0.11.20: Sincronización funcional TVD_USR por EO y conteo de cupo TVD.
 // v0.11.19: Acceso libre es decisión de la EO en cualquier plan: sysSaveEOAccessPolicy ya no
 //          exige usuariosIlimitados para modoAcceso LIBRE. El cupo de usuarios sigue aplicando.
 // v0.11.18: Asistencia SYS (admSys) no ocupa cupo de usuarios en ninguna APP:
@@ -48,6 +52,7 @@
 // =====================================================
 
 import wixData from "wix-data";
+import { tvdResolverIdentidadSYS } from "backend/tvdComercial";
 import { currentMember } from "wix-members-backend";
 import { verifyNexusToken } from "backend/nexusAuth";
 
@@ -783,6 +788,12 @@ export const sysSaveEO = webMethod(
                     }
                 );
 
+            const contextoSync = await syncTvdContexto(saved, current.codigoContexto);
+            if (contextoSync) return contextoSync;
+
+            const tvdSync = await syncTvdPrincipal(saved);
+            if (tvdSync) return tvdSync;
+
             return {
                 ok: true,
                 mensaje:
@@ -996,6 +1007,9 @@ const item = {
                     }
                 );
 
+            const tvdSync = await syncTvdPrincipal(linked);
+            if (tvdSync) return tvdSync;
+
             const eo =
                 mapEO(linked);
 
@@ -1142,6 +1156,9 @@ export const sysSetEOAdmPrincipal = webMethod(
                     suppressAuth: true
                 }
             );
+
+        const tvdSync = await syncTvdPrincipal(saved);
+        if (tvdSync) return tvdSync;
 
         const eo =
             mapEO(saved);
@@ -1342,6 +1359,9 @@ export const sysSetEOActive = webMethod(
                 }
             );
 
+        const tvdSync = await syncTvdPrincipal(saved);
+        if (tvdSync) return tvdSync;
+
         return {
             ok: true,
             eo: mapEO(saved)
@@ -1448,33 +1468,24 @@ export const sysListEOUsers = webMethod(
                     suppressAuth: true
                 });
 
-        return {
-            ok: true,
-            items:
-                (
-                    result.items ||
-                    []
-                ).map(
-                    item =>
-                        mapEOUsrAdmin({
-                            ...item,
-                            esAdmPrincipal:
-                                referenceId(
-                                    eo.admPrincipal
-                                ) ===
-                                clean(
-                                    item?._id
-                                ),
-                            esAdmSys:
-                                referenceId(
-                                    eo.admSys
-                                ) ===
-                                clean(
-                                    item?._id
-                                )
-                        })
-                )
-        };
+        const mapped = (result.items || []).map(item => mapEOUsrAdmin({
+            ...item,
+            esAdmPrincipal: referenceId(eo.admPrincipal) === clean(item?._id),
+            esAdmSys: referenceId(eo.admSys) === clean(item?._id)
+        }));
+        if (appCode === 'GESTION') {
+            const ids = [...new Set(mapped.map(u => clean(u.memberId)).filter(Boolean))];
+            const photos = new Map();
+            // Consulta acotada: evita una ráfaga de una llamada por cada usuario.
+            for (let i = 0; i < ids.length; i += 6) {
+                await Promise.all(ids.slice(i, i + 6).map(async memberId => {
+                    const profile = await sysPerfilParaMostrar({ memberId }).catch(() => null);
+                    photos.set(memberId, profile?.avatarUrl || profile?.avatar || '');
+                }));
+            }
+            for (const user of mapped) user.avatar = photos.get(clean(user.memberId)) || '';
+        }
+        return { ok: true, items: mapped };
     }
 );
 
@@ -4315,6 +4326,11 @@ async function ensureEOUsr({
     activoInicial
 }) {
 
+    // TVD usa identidad fundamental; TVD_USR conserva el vínculo funcional por EO.
+    if (token(app, 30) === "TVD") {
+        return tvdResolverIdentidadSYS({ memberId, email, codigoContexto });
+    }
+
     const nombreUsr =
         clean(nombre);
 
@@ -4657,6 +4673,154 @@ function normalizeRequiredLimit(value) {
     return number;
 }
 
+// TVD: SCaD_EO.admPrincipal determina la titularidad; no modifica identidades SYS.
+
+async function syncTvdContexto(eo, previo = '') {
+    if (token(eo?.app, 30) !== "TVD") return null;
+    const opts = { suppressAuth: true, consistentRead: true };
+    const eoId = clean(eo._id), destino = clean(eo.codigoContexto);
+    async function listar(query) {
+        let page = await query.limit(100).find(opts);
+        const rows = [...page.items];
+        while (page.hasNext()) { page = await page.next(); rows.push(...page.items); }
+        return rows;
+    }
+    try {
+        if (!eoId || !destino) throw new Error("EO TVD sin contexto válido.");
+        const [canales, enlaces] = await Promise.all([
+            listar(wixData.query("TVD_Canales")),
+            listar(wixData.query("TVD_Suscripciones").eq("codigoEO", eo.codigoEO))
+        ]);
+        const prefijo = clean(eo.codigoEO) + "-TVD-";
+        const actual = await wixData.get(CMS_EO, eoId, opts);
+        if (actual.codigoContexto !== destino) throw new Error("La EO cambió; vuelve a guardar.");
+        const antiguos = new Set([clean(previo), ...(Array.isArray(actual.tvdContextosPendientes) ? actual.tvdContextosPendientes : []),
+            ...canales.filter(c => referenceId(c.eoTitular) === eoId).map(c => clean(c.enteOperador)),
+            ...enlaces.filter(s => s.app === "TVD").map(s => clean(s.enteOperador))
+        ].filter(c => c && c !== destino));
+        for (const contexto of antiguos) {
+            if (!contexto.startsWith(prefijo)) throw new Error("Referencia TVD ajena a la EO; requiere revisión.");
+            const conflicto = await wixData.query(CMS_EO).eq("codigoContexto", contexto).limit(2).find(opts);
+            if (conflicto.items.some(x => x._id !== eoId)) throw new Error("El contexto pertenece a otra EO.");
+        }
+        for (const canal of canales) {
+            if (antiguos.has(clean(canal.enteOperador)) && referenceId(canal.eoTitular) && referenceId(canal.eoTitular) !== eoId)
+                throw new Error("Titularidad de canal incongruente; requiere revisión.");
+        }
+        if (antiguos.size) await wixData.update(CMS_EO, { ...actual, tvdContextosPendientes: [...antiguos] }, { suppressAuth: true });
+        for (const canal of canales) {
+            const propio = referenceId(canal.eoTitular) === eoId || antiguos.has(clean(canal.enteOperador));
+            const compartidas = Array.isArray(canal.eoCompartidas)
+                ? [...new Set(canal.eoCompartidas.map(c => antiguos.has(c) ? destino : c))] : [];
+            const cambiaCompartidas = JSON.stringify(compartidas) !== JSON.stringify(canal.eoCompartidas || []);
+            if ((propio && canal.enteOperador !== destino) || cambiaCompartidas) {
+                await wixData.update("TVD_Canales", { ...canal,
+                    ...(propio ? { enteOperador: destino } : {}),
+                    ...(cambiaCompartidas ? { eoCompartidas: compartidas } : {})
+                }, { suppressAuth: true });
+            }
+        }
+        for (const enlace of enlaces) {
+            if (enlace.app !== "TVD") throw new Error("Enlace comercial incongruente.");
+            if (enlace.enteOperador !== destino)
+                await wixData.update("TVD_Suscripciones", { ...enlace, enteOperador: destino }, { suppressAuth: true });
+        }
+        for (const coleccion of ["QTD_Playlist", "QRO_Catalogo"]) {
+            for (const contexto of antiguos) {
+                const rows = await listar(wixData.query(coleccion).eq("enteOperador", contexto));
+                for (const row of rows) await wixData.update(coleccion, { ...row, enteOperador: destino }, { suppressAuth: true });
+            }
+        }
+        const ultimos = await listar(wixData.query("TVD_Canales"));
+        if (ultimos.some(c => (referenceId(c.eoTitular) === eoId && c.enteOperador !== destino) ||
+            antiguos.has(clean(c.enteOperador)) || (Array.isArray(c.eoCompartidas) && c.eoCompartidas.some(v => antiguos.has(v)))))
+            throw new Error("No se confirmó la sincronización de canales.");
+        const subs = await listar(wixData.query("TVD_Suscripciones").eq("codigoEO", eo.codigoEO));
+        if (subs.some(s => s.enteOperador !== destino)) throw new Error("No se confirmó la sincronización comercial.");
+        for (const coleccion of ["QTD_Playlist", "QRO_Catalogo"]) {
+            for (const contexto of antiguos) {
+                if ((await listar(wixData.query(coleccion).eq("enteOperador", contexto))).length) throw new Error("Recursos TVD pendientes de sincronizar.");
+            }
+        }
+        const finalEO = await wixData.get(CMS_EO, eoId, opts);
+        if (finalEO.codigoContexto !== destino) throw new Error("La EO cambió durante la sincronización.");
+        if (Array.isArray(finalEO.tvdContextosPendientes) && finalEO.tvdContextosPendientes.length)
+            await wixData.update(CMS_EO, { ...finalEO, tvdContextosPendientes: [] }, { suppressAuth: true });
+        return null;
+    } catch (error) {
+        console.error("SYS TVD | contexto pendiente", eoId, error);
+        return { ok: false, code: "TVD_CONTEXTO_SYNC_PENDING", eoPersistida: true, eo: mapEO(eo),
+            mensaje: "EO guardada; vinculación TVD pendiente. Vuelve a guardar esta EO. " + clean(error?.message) };
+    }
+}
+
+async function syncTvdPrincipal(eo) {
+    if (token(eo?.app, 30) !== "TVD") return null;
+    const eoId = clean(eo?._id);
+    try {
+        if (!eoId) throw new Error("EO TVD sin identificador.");
+        const opts = { suppressAuth: true, consistentRead: true };
+        const current = await wixData.get(CMS_EO, eoId, opts);
+        if (token(current?.app, 30) !== "TVD") throw new Error("APP de EO no válida.");
+        const usrId = referenceId(current.admPrincipal);
+        if (!usrId) throw new Error("EO TVD sin ADM Principal.");
+        const usr = await wixData.get(CMS_USR, usrId, opts);
+        if (!usr?._id) throw new Error("Identidad del ADM Principal no localizada.");
+        let page = await wixData.query("TVD_USR").eq("eo", eoId).limit(1000).find(opts);
+        const rows = [...page.items];
+        while (page.hasNext()) {
+            page = await page.next();
+            rows.push(...page.items);
+        }
+        const matches = rows.filter(row => referenceId(row.usr) === usrId);
+        if (matches.length > 1) throw new Error("Registros TVD_USR duplicados para el titular. Requieren revisión.");
+        const now = new Date();
+        for (const row of rows) {
+            if (referenceId(row.usr) === usrId) continue;
+            const roles = Array.isArray(row.roles) ? row.roles : [];
+            if (!roles.includes("ADM")) continue;
+            const retained = [...new Set(["USU", ...roles.filter(role => role !== "ADM")])];
+            const conservaOtroRol = retained.some(role => role !== "USU");
+            await wixData.update("TVD_USR", {
+                ...row, roles: retained,
+                activo: conservaOtroRol && row.activo === true,
+                fechaBaja: conservaOtroRol && row.activo === true ? null : (row.fechaBaja || now)
+            }, { suppressAuth: true });
+        }
+        const row = matches[0];
+        const roles = [...new Set(["USU", "ADM", ...(Array.isArray(row?.roles) ? row.roles : [])])];
+        const activo = current.activo === true;
+        if (row) {
+            if (row.activo !== activo || !Array.isArray(row.roles) || roles.length !== row.roles.length ||
+                roles.some(role => !row.roles.includes(role)) || (activo && row.fechaBaja) ||
+                (!activo && !row.fechaBaja)) {
+                await wixData.update("TVD_USR", {
+                    ...row, roles, activo,
+                    fechaBaja: activo ? null : (row.fechaBaja || now)
+                }, { suppressAuth: true });
+            }
+        } else {
+            await wixData.insert("TVD_USR", {
+                title: clean(current.codigoEO) + " · " + (clean(usr.codigoUSR) || usrId),
+                eo: eoId, usr: usrId, roles, activo,
+                fechaAlta: now, fechaBaja: activo ? null : now
+            }, { suppressAuth: true });
+        }
+        const latest = await wixData.get(CMS_EO, eoId, opts);
+        if (referenceId(latest.admPrincipal) !== usrId || latest.activo !== current.activo)
+            throw new Error("La EO cambió durante la sincronización. Guarda nuevamente.");
+        const check = await wixData.query("TVD_USR").eq("eo", eoId).hasSome("roles", ["ADM"]).limit(2).find(opts);
+        if (check.items.length !== 1 || referenceId(check.items[0].usr) !== usrId ||
+            check.items[0].activo !== activo || !check.items[0].roles.includes("USU"))
+            throw new Error("No se confirmó la persistencia del ADM Principal TVD.");
+        return null;
+    } catch (error) {
+        console.error("SYS TVD_USR | sincronización pendiente", eoId, error);
+        return { ok: false, code: "TVD_USR_SYNC_PENDING", eoPersistida: true, eo: mapEO(eo),
+            mensaje: "La EO se guardó en SYS, pero la sincronización de TVD_USR quedó pendiente. Vuelve a guardar la EO existente. " + clean(error?.message) };
+    }
+}
+
 async function getEOActiveUsage(eo) {
 
     const app = token(eo?.app, 30);
@@ -4674,12 +4838,11 @@ async function getEOActiveUsage(eo) {
     const admSysId = referenceId(eo?.admSys);
     const excluirAdmSys =
         !!admSysId && admSysId !== referenceId(eo?.admPrincipal);
-    let consultaUsuarios = wixData.query(CMS_USR)
-        .eq("app", app)
-        .eq("enteOperador", codigoContexto)
-        .eq("activo", true);
+    let consultaUsuarios = app === "TVD"
+        ? wixData.query("TVD_USR").eq("eo", clean(eo._id)).eq("activo", true)
+        : wixData.query(CMS_USR).eq("app", app).eq("enteOperador", codigoContexto).eq("activo", true);
     if (excluirAdmSys) {
-        consultaUsuarios = consultaUsuarios.ne("_id", admSysId);
+        consultaUsuarios = consultaUsuarios.ne(app === "TVD" ? "usr" : "_id", admSysId);
     }
     const [usuariosActivos, documentosActivos] =
         await Promise.all([
