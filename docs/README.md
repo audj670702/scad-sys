@@ -12,7 +12,9 @@ El 25-12-2026 se incorporaron o contrastaron 12 archivos suministrados directame
 
 Fuente de referencia: copias entregadas por el responsable; publicación independiente y pruebas de operación no verificadas. El archivo HTTP contiene dependencias de múltiples aplicaciones que se recuperarán conforme se intervengan sus respectivos módulos.
 
-Pendiente de completar: esquemas CMS de identidad y acceso (`SCaD_USR`, `SCaD_EO`, `SCaD_CodigosAcceso`, `MNS_Apps` y `SCaD_AuthBridge`), así como interfaces administrativas SYS y vigencia de otros archivos. No se requieren registros reales de usuarios ni credenciales.
+Esquemas CMS de identidad y acceso: [cms-aut-ctx.json](cms-aut-ctx.json), obtenidos directamente del sitio Wix SCaD el 25-12-2026. Contiene campos, tipos, relaciones, revisiones y permisos de `SCaD_USR`, `SCaD_EO`, `SCaD_CodigosAcceso` y `MNS_Apps` (90 campos incluidos los de sistema). No contiene registros reales ni credenciales.
+
+Pendiente: `SCaD_AuthBridge`, referenciada en `scadUsr.web.js`, no se localizó en el catálogo completo de colecciones del sitio. Confirmar su situación antes de intervenir ese flujo. También quedan pendientes las interfaces administrativas SYS y la vigencia de otros archivos.
 
 No se declara vigente ningún código por su sola presencia en GitHub.
 
