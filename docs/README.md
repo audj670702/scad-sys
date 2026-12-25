@@ -4,6 +4,41 @@ Biblioteca incremental de arquitectura, reglas funcionales y contratos de integr
 
 Consultar primero [README.md](../README.md) y [AGENTS.md](../AGENTS.md).
 
+## Transversalidad definida para la Suite SCaD
+
+Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las nuevas APPs y a las existentes conforme se intervengan; no implican por sí mismos una orden de modificación o publicación masiva.
+
+| Elemento | Clasificación | Referencia o alcance |
+|---|---|---|
+| Asistente IA | Módulo transversal | Motor común SYS y biblioteca de conocimiento por APP |
+| Google Drive | Servicio transversal de integración | Conexión y gestión de archivos según el contexto de la APP |
+| Google Calendar | Servicio transversal de integración | Conexión e integración de calendarios según el contexto de la APP |
+| Monitor TVD | Componente transversal de integración | Implementaciones de GESTIÓN y NEWS como referencias de normalización |
+
+### Asistente IA
+
+- Mantener un motor común administrado desde SYS, con bibliotecas de conocimiento por APP y acceso según identidad, contexto y permisos.
+- Integrar la ayuda de uso en las APPs mediante los mecanismos comunes; la administración de la biblioteca corresponde al módulo central.
+- Recuperar y contrastar los códigos, esquemas CMS y contratos existentes antes de intervenir. La biblioteca técnica de desarrollo en GitHub no equivale a la biblioteca de ayuda al usuario.
+
+### Google Drive y Google Calendar
+
+- Tratar estas conexiones como servicios comunes de integración, no como módulos funcionales propios de cada APP.
+- Reutilizar las conexiones, autenticación, autorización y contratos oficiales existentes cuando sean aplicables. Cada APP conserva su lógica de negocio, selecciones de carpetas o calendarios y uso funcional correspondiente.
+- Distinguir el servicio compartido de sus adaptadores específicos por APP. Documentar las fuentes vigentes y el alcance de cada conexión sin almacenar credenciales ni datos de usuarios.
+
+### Monitor TVD
+
+- TVD es la plataforma central de administración de canales, contenidos, programación, suscripciones y asignaciones. El monitor es su componente de visualización e integración en las APPs, no una plataforma de TV independiente.
+- GESTIÓN y NEWS son las implementaciones de referencia aprobadas para normalizar la integración. Contrastar sus códigos actuales y distinguir lo común de la configuración específica de cada APP antes de incorporar una referencia técnica canónica.
+- Eliminar gradualmente las interfaces y la lógica particulares de administración o programación de contenidos televisivos en las APPs que conservan el modelo anterior. Retirar la reserva y uso legado de CH00, sin recrear esa reserva en las nuevas APPs.
+- La asignación de canales a las EO de cualquier APP se rige por el modelo centralizado de TVD: gestión, contratación, suscripciones y capacidades. Si una suscripción de APP incluye derechos de canales, se aplican conforme a ese modelo, sin crear una administración o asignación paralela en la APP.
+- Adoptar el estándar en nuevas APPs y actualizar las anteriores conforme se intervengan. Verificar dependencias y contenidos del modelo legado antes de retirarlo. No se ordena un retiro inmediato de CH00 en producción ni una migración masiva.
+
+**Estado:** transversalidad y criterios definidos. Pendiente de incorporar y contrastar las fuentes técnicas de estos tres bloques (Drive y Calendar se consideran dos servicios del mismo bloque). No se ha validado aquí una implementación particular ni cambiado código operativo.
+
+**Otros candidatos:** MNS, Bitácora y Programación no se declaran formalmente transversales hasta confirmar su alcance. Esto no altera los componentes ya existentes ni impide su uso actual.
+
 ## Estado de la biblioteca
 
 ### Identidad, autenticación y contexto (AUT + CTX)
