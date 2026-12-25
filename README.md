@@ -84,6 +84,27 @@ El Velo de `SYS_Panel.js` v0.7.7 ya registrado conecta el HTML administrativo y 
 
 Consultar [esquemas CMS](docs/cms-asistente-ia.json) y [estado técnico](docs/README.md#asistente-ia-biblioteca-técnica). La biblioteca de ayuda al usuario permanece en sus CMS; GitHub documenta código y esquema, no los registros de conocimiento, conversaciones o consumo.
 
+## Servicios Google Drive y Google Calendar (SYS)
+
+Fuentes recuperadas directamente del editor Wix el 25-12-2026 (estado de edición, publicación no contrastada). En los archivos sin versión explícita, usar el commit de GitHub para identificar la copia.
+
+| Archivo | Versión | Responsabilidad |
+|---|---|---|
+| `backend/sysGoogleDrive.js` | v0.1.7 | Conexión OAuth por EO, autorización, carpetas, carga, lectura y Picker |
+| `backend/sysGoogleDrive.web.js` | v0.1.3 | Interfaz web con sesión Wix |
+| `backend/sysGoogleDrivePickerConfig.web.js` | v0.1.1 | Configuración de Picker y entrada CPC |
+| `backend/sysGoogleCalendarConexion.js` | Sin versión explícita | Estado de conexión y generación por APP + EO + USR |
+| `backend/sysGoogleCalendarOAuth.js` | Sin versión explícita | OAuth, consentimiento, PKCE y validación del retorno |
+| `backend/sysGoogleCalendarPiloto.js` | Sin versión explícita | Cifrado de autorización, provisión de calendario y envío/proyección de actividades |
+
+**Drive:** servicio compartido por EO. El núcleo resuelve el contexto SYS, restringe conectar/desconectar a admPrincipal y permite gestionar archivos y carpetas desde llamadores autorizados. Incluye adaptadores específicos para GESTIÓN; los métodos web de Picker incluyen una entrada CPC. Depende de `nexusAuth`, Wix Data, Wix Fetch, Wix Secrets y Node crypto/https; las dependencias de datos SYS son `SCaD_EO`, `SCaD_USR` y `SCaD_GoogleConexiones`, con `GES_Catalogos` para reglas de GESTIÓN. La autorización de Drive utiliza cifrado; no se deben incluir tokens ni valores de secretos en GitHub.
+
+**Calendar:** el servicio recuperado vincula la conexión por APP + EO + USR, administra estado OAuth y autorización protegida, y proyecta actividades a calendarios. `sysGoogleCalendarPiloto.js` incluye el llamador GESTIÓN y un procesador parametrizado por APP. No equivale a la lógica funcional de Programación de cada APP, ni a las piezas específicas de TVD. Los callbacks de Drive y Calendar utilizan `backend/http-functions.js`, ya registrado; incluye `sysDriveProcesarRegreso`, `crearGoogleCalendarOAuth` y `gestionGcalRegistrarConexion` como dependencias. Los adaptadores de cada APP y de TVD se contrastarán al abordarlas.
+
+**Discrepancia:** el archivo `backend/sysGoogleCalendarCore.js` en el editor muestra encabezado `sysProgramacionCore.js` v0.1.0 y exportaciones `sysPrg*` de Programación. No se incorpora como fuente de referencia de Calendar; confirmar su identidad y uso antes de intervenir. No se modifica ni elimina en Wix.
+
+Esquemas y permisos de [CMS Google](docs/cms-google.json), sin registros ni valores de autorización. Consultar [estado de la biblioteca](docs/README.md#servicios-google-drive-y-calendar-biblioteca-técnica).
+
 ## Módulo comercial (Wix Pricing Plans)
 
 | Archivo | Destino en Wix |
