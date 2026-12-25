@@ -35,7 +35,7 @@ Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las n
 - La asignación de canales a las EO de cualquier APP se rige por el modelo centralizado de TVD: gestión, contratación, suscripciones y capacidades. Si una suscripción de APP incluye derechos de canales, se aplican conforme a ese modelo, sin crear una administración o asignación paralela en la APP.
 - Adoptar el estándar en nuevas APPs y actualizar las anteriores conforme se intervengan. Verificar dependencias y contenidos del modelo legado antes de retirarlo. No se ordena un retiro inmediato de CH00 en producción ni una migración masiva.
 
-**Estado:** transversalidad y criterios definidos. Pendiente de incorporar y contrastar las fuentes técnicas de estos tres bloques (Drive y Calendar se consideran dos servicios del mismo bloque). No se ha validado aquí una implementación particular ni cambiado código operativo.
+**Estado:** transversalidad y criterios definidos. Se incorporó la base técnica del Asistente IA desde el editor Wix; Drive, Calendar y Monitor TVD quedan pendientes de recuperar y contrastar. No se ha validado una implementación en producción ni cambiado código operativo.
 
 **Otros candidatos:** MNS, Bitácora y Programación no se declaran formalmente transversales hasta confirmar su alcance. Esto no altera los componentes ya existentes ni impide su uso actual.
 
@@ -53,7 +53,16 @@ Pendiente: `SCaD_AuthBridge`, referenciada en `scadUsr.web.js`, no se localizó 
 
 ### Administración central y ADM-EO
 
-El 25-12-2026 se incorporaron cinco fuentes recuperadas del editor de Wix: Velo de `SYS_Panel` v0.7.7, TopBar v0.5.1, accesos del panel v1.4.9, Gestión EO v0.5.3 y `public/sysAccesoPanel.js` v0.1.0. Consultar [Panel de administración central SYS](../README.md#panel-de-administración-central-sys). Las dos interfaces compartidas ADM-EO fueron contrastadas con el editor de Wix (`LOT_Panel`): Gestión de acceso v0.1.10 idéntica a GitHub y Gestión de usuarios v0.4.10 idéntica salvo salto de línea final. `NEX_Panel` conserva versiones previas (v0.1.8 y v0.4.9 respectivamente). No se modificaron los HTML; la sincronización de APPs se realizará solamente cuando corresponda intervenirlas. No se ha comprobado publicación ni ejecutado pruebas funcionales. Capacitación, Asistente IA y configuración TVD se completarán por bloques.
+El 25-12-2026 se incorporaron cinco fuentes recuperadas del editor de Wix: Velo de `SYS_Panel` v0.7.7, TopBar v0.5.1, accesos del panel v1.4.9, Gestión EO v0.5.3 y `public/sysAccesoPanel.js` v0.1.0. Consultar [Panel de administración central SYS](../README.md#panel-de-administración-central-sys). Las dos interfaces compartidas ADM-EO fueron contrastadas con el editor de Wix (`LOT_Panel`): Gestión de acceso v0.1.10 idéntica a GitHub y Gestión de usuarios v0.4.10 idéntica salvo salto de línea final. `NEX_Panel` conserva versiones previas (v0.1.8 y v0.4.9 respectivamente). No se modificaron los HTML; la sincronización de APPs se realizará solamente cuando corresponda intervenirlas. No se ha comprobado publicación ni ejecutado pruebas funcionales. Capacitación y configuración TVD se completarán por bloques. Asistente IA se documenta en el bloque siguiente.
+
+### Asistente IA: biblioteca técnica
+
+El 25-12-2026 se recuperaron seis fuentes centrales del editor Wix (núcleo, almacenamiento, contexto, motor, administración y HTML institucional). Versiones y rutas en el [README principal](../README.md#asistente-ia-sys).
+
+- Contratos: biblioteca por `appKey`; sólo unidades `PUBLISHED`, con acceso `PUBLIC`, `AUTHENTICATED` o `ROLE` según contexto validado por backend. Ciclo editorial `DRAFT → REVIEW → PUBLISHED → RETIRED`; edición y transiciones controladas en administración institucional.
+- El motor existente recupera unidades autorizadas, controla consumo y registra consultas no resueltas cuando corresponde. El adaptador y el endpoint recuperados son específicos de GESTIÓN; no se declara que todas las APPs tengan acceso habilitado. La incorporación de nuevas APPs debe verificar su adaptador y UI sin duplicar el motor.
+- [cms-asistente-ia.json](cms-asistente-ia.json): seis esquemas consultados directamente en Wix (`SCaD_IA_Config`, `SCaD_IA_Conocimiento`, `SCaD_IA_Conversaciones`, `SCaD_IA_Mensajes`, `SCaD_IA_Atencion`, `SCaD_IA_Consumo`), 84 campos incluyendo campos de sistema. No se consultaron registros de esas colecciones.
+- Pendiente: confirmar versiones publicadas, configuración operativa por APP, integraciones cliente y adaptadores específicos. No se realizaron pruebas del motor ni consultas al proveedor; no se modificó configuración, conocimiento ni código operativo.
 
 No se declara vigente ningún código por su sola presencia en GitHub.
 
