@@ -39,6 +39,10 @@ Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las n
 
 **Otros candidatos:** MNS, Bitácora y Programación no se declaran formalmente transversales hasta confirmar su alcance. Esto no altera los componentes ya existentes ni impide su uso actual.
 
+## Bibliotecas por aplicación
+
+- **GESTIÓN:** [fuentes privadas Wix y esquemas CMS](https://github.com/audj670702/scad-gestion), [PWA y documentación cliente](https://github.com/audj670702/gestion). Revisar las instrucciones de ambos repositorios según el alcance; mantener las fuentes compartidas en SYS.
+
 ## Estado de la biblioteca
 
 ### Identidad, autenticación y contexto (AUT + CTX)
