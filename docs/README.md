@@ -30,12 +30,12 @@ Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las n
 ### Monitor TVD
 
 - TVD es la plataforma central de administración de canales, contenidos, programación, suscripciones y asignaciones. El monitor es su componente de visualización e integración en las APPs, no una plataforma de TV independiente.
-- GESTIÓN y NEWS son las implementaciones de referencia aprobadas para normalizar la integración. Contrastar sus códigos actuales y distinguir lo común de la configuración específica de cada APP antes de incorporar una referencia técnica canónica.
+- GESTIÓN y NEWS son las implementaciones de referencia aprobadas para normalizar la integración. Consultar la [referencia técnica del Monitor TVD](#monitor-tvd-referencia-técnica) para distinguir el componente común de la configuración particular de cada APP.
 - Eliminar gradualmente las interfaces y la lógica particulares de administración o programación de contenidos televisivos en las APPs que conservan el modelo anterior. Retirar la reserva y uso legado de CH00, sin recrear esa reserva en las nuevas APPs.
 - La asignación de canales a las EO de cualquier APP se rige por el modelo centralizado de TVD: gestión, contratación, suscripciones y capacidades. Si una suscripción de APP incluye derechos de canales, se aplican conforme a ese modelo, sin crear una administración o asignación paralela en la APP.
 - Adoptar el estándar en nuevas APPs y actualizar las anteriores conforme se intervengan. Verificar dependencias y contenidos del modelo legado antes de retirarlo. No se ordena un retiro inmediato de CH00 en producción ni una migración masiva.
 
-**Estado:** transversalidad y criterios definidos. Se incorporaron las bases técnicas del Asistente IA y de Drive/Calendar desde el editor Wix. Monitor TVD queda pendiente de recuperar y contrastar. No se ha validado una implementación en producción ni cambiado código operativo.
+**Estado:** transversalidad y criterios definidos. Se incorporaron las bases técnicas del Asistente IA y de Drive/Calendar desde el editor Wix. Monitor TVD cuenta con una referencia técnica contrastada en NEWS y TVD; la referencia GESTIÓN queda pendiente de localizar. No se ha validado una implementación en producción ni cambiado código operativo.
 
 **Otros candidatos:** MNS, Bitácora y Programación no se declaran formalmente transversales hasta confirmar su alcance. Esto no altera los componentes ya existentes ni impide su uso actual.
 
@@ -72,6 +72,32 @@ El 25-12-2026 se recuperaron seis archivos del editor Wix, tres por servicio, y 
 - Las colecciones `SCaD_GoogleConexiones`, `SCaD_GCalConexiones` y `SCaD_GCalOAuthEstados` están restringidas a administración según el esquema consultado. No se accedió a registros, tokens, verificadores, archivos ni eventos.
 - El archivo `sysGoogleCalendarCore.js` está identificado en Wix pero contiene código de Programación; queda pendiente de aclaración y no se usará como referencia del servicio. La transversalidad de Programación no se decide mediante esta recuperación.
 - Pendiente: contrastar publicación, adaptadores de APP, configuración de proyectos OAuth y tareas de sincronización que correspondan, sólo cuando se requiera intervenir. No se ejecutaron pruebas funcionales, conexiones o desconexiones, ni se modificó Wix.
+
+### Monitor TVD: referencia técnica
+
+Contraste de las fuentes de NEWS y TVD en GitHub el 25-12-2026. No se replica el motor de TVD en SYS.
+
+**Integración oficial observada:** NEWS v0.2.19 (versión visible del HTML en GitHub) incrusta el monitor de la plataforma con un iframe adaptable:
+
+```text
+https://tvd.scad.mx/?monitor=1&embed=1&canal=CH05
+```
+
+- `monitor=1` abre la interfaz de monitor; `embed=1` activa la presentación embebida; `canal` selecciona inicialmente un canal disponible en el catálogo de TVD. CH05 es el ejemplo particular de NEWS, no una asignación fija universal ni prueba de contratación.
+- El iframe de NEWS permite autoplay, fullscreen, encrypted-media y picture-in-picture; ofrece enlace alternativo al monitor de TVD sin `embed=1`. La aplicación anfitriona sólo resuelve su ubicación y presentación; no reproduce lógica de canales, programación ni reproducción.
+- Las superposiciones, el selector de canales, programación y otras capacidades existentes pertenecen al monitor central y se rigen por TVD. No copiar el reproductor, su motor ni los CMS de TVD a cada APP. El parámetro de canal no otorga derechos: la asignación y capacidades de la EO se rigen por el modelo comercial y administrativo central.
+- Al incorporar una APP, verificar el contexto y canal que correspondan conforme al modelo TVD, su presentación responsive y el funcionamiento del monitor. En APPs legadas, inventariar y retirar gradualmente las interfaces y lógica locales de programación televisiva, así como su reserva de CH00, sin eliminar contenido ni interrumpir operación antes de validar la sustitución. No confundir programación funcional propia de una APP con programación de televisión.
+
+**Fuentes consultadas (commits de referencia):**
+
+| Fuente | Responsabilidad |
+|---|---|
+| [NEWS · index.html](https://github.com/audj670702/news/blob/35fc6ef39a03edeaad8df9f3538d7dc3a6455b2d/index.html#L36-L39), [css/app.css](https://github.com/audj670702/news/blob/35fc6ef39a03edeaad8df9f3538d7dc3a6455b2d/css/app.css) | Integración y presentación del iframe |
+| [TVD · js/app.js](https://github.com/audj670702/tvd/blob/63d4b70eb0c0f2871f1fe013dba4a89863c43102/js/app.js) | Parámetros de integración, contexto y selección inicial |
+| [TVD · js/monitor.js](https://github.com/audj670702/tvd/blob/63d4b70eb0c0f2871f1fe013dba4a89863c43102/js/monitor.js) | Motor central de visualización, selección y reproducción |
+| [TVD · contrato público](https://github.com/audj670702/tvd/blob/63d4b70eb0c0f2871f1fe013dba4a89863c43102/docs/contrato-publico.md), [superposiciones](https://github.com/audj670702/tvd/blob/63d4b70eb0c0f2871f1fe013dba4a89863c43102/docs/superposiciones.md) | Contratos propios de la plataforma TVD |
+
+**Pendientes de contraste:** GESTIÓN sigue siendo referencia aprobada por el responsable, pero no se identificó el monitor en los archivos principales de [su PWA](https://github.com/audj670702/gestion/tree/5f086116480f5ca2b7e2138ccc00544e5fd62a71) ni en la vista inicial del editor Wix de `GES_Panel` (HTML v0.10.6, acceso sin validar). Localizar la interfaz concreta antes de documentar su implementación. El motor central de TVD aún conserva un fallback CH00 antes de CH01 cuando no hay preferencia de usuario y existe CH00 en el catálogo; no se considera eliminado por esta norma. Revisarlo en el módulo TVD cuando corresponda. No se cambió código, CMS, asignaciones ni publicación; no se ejecutaron pruebas funcionales.
 
 No se declara vigente ningún código por su sola presencia en GitHub.
 
