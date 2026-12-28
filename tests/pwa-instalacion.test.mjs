@@ -45,7 +45,7 @@ function environment({ ios = false, standalone = false, storage = new Map() } = 
   vm.runInNewContext(script, { window });
   const mount = (context = 'HUB') => {
     const controller = window.SCAD_PWA_INSTALL.mount({ target, app: 'TVD', context, name: 'TV Digital' });
-    return { controller, button: target.children[0], indicator: target.children[1] };
+    return { controller, button: target.children[0], indicator: target.children[1], message: target.children[2] };
   };
   return { window, mount, display, storage, body };
 }
@@ -67,7 +67,8 @@ test('captura temprana y Android: un toque ejecuta prompt nativo inmediatamente'
   assert.equal(controller.state(), 'ready');
   const click = button.emit('click');
   assert.equal(event.calls, 1);
-  assert.equal(button.disabled, true);
+  assert.equal(button.disabled, false);
+  assert.equal(button.attributes['aria-disabled'], 'true');
   await click;
   assert.equal(controller.state(), 'unavailable');
   assert.equal(indicator.hidden, true);
@@ -91,7 +92,7 @@ test('Android sin evento: control inhabilitado, sin modal ni instrucciones', asy
 });
 test('cancelación y rechazo de prompt no se registran como instalación', async () => {
   const e = environment();
-  const { controller, button } = e.mount();
+  const { controller, button, message } = e.mount();
   await e.window.emit('beforeinstallprompt', promptEvent('dismissed'));
   await button.emit('click');
   assert.equal(controller.state(), 'unavailable');
@@ -103,6 +104,8 @@ test('cancelación y rechazo de prompt no se registran como instalación', async
   assert.equal(controller.state(), 'unavailable');
   assert.equal(e.body.children.length, 0);
   assert.equal(e.storage.size, 0);
+  assert.match(message.textContent, /No se abrió la instalación/);
+  assert.equal(message.hidden, false);
 });
 test('iPhone: abre tutorial común y no declara instalada al cerrar', async () => {
   const e = environment({ ios: true });
@@ -143,15 +146,56 @@ test('estilo: controles discretos, estado no interactivo y mínimo táctil', () 
   assert.doesNotMatch(css, /animation:/);
 });
 
-test('API nativa moderna: ejecución inmediata cuando existe sin evento, sin falso estado instalado', async () => {
+test('API nativa moderna: ejecución inmediata sin deshabilitar el control antes de solicitar', async () => {
   const e = environment();
-  let calls = 0;
-  e.window.navigator.install = () => { calls++; return Promise.resolve(); };
-  const { controller, button } = e.mount();
-  assert.equal(controller.state(), 'ready');
-  const click = button.emit('click');
+  let calls = 0, button;
+  e.window.navigator.install = () => {
+    calls++;
+    assert.equal(button.disabled, false);
+    assert.equal(button.attributes['aria-busy'], 'false');
+    return Promise.resolve();
+  };
+  const mounted = e.mount(); button = mounted.button;
+  assert.equal(mounted.controller.state(), 'ready');
+  await button.emit('click');
   assert.equal(calls, 1);
-  await click;
-  assert.equal(controller.state(), 'unavailable');
+  assert.equal(mounted.controller.state(), 'ready');
+  assert.match(mounted.message.textContent, /sin confirmación/);
   assert.equal(e.storage.size, 0);
+});
+test('API moderna tiene prioridad y conserva beforeinstallprompt para nuevo toque si falla', async () => {
+  const e = environment(), event = promptEvent();
+  await e.window.emit('beforeinstallprompt', event);
+  let directCalls = 0;
+  e.window.navigator.install = () => {
+    directCalls++;
+    return Promise.reject(Object.assign(Error('No activation'), {name:'NotAllowedError'}));
+  };
+  const {button,controller,message} = e.mount();
+  await button.emit('click');
+  assert.equal(directCalls, 1); assert.equal(event.calls, 0);
+  assert.equal(controller.state(), 'ready');
+  assert.match(message.textContent, /NotAllowedError/);
+  await button.emit('click');
+  assert.equal(event.calls, 1); assert.equal(directCalls, 1);
+  assert.equal(e.storage.size, 0);
+});
+test('respuesta exitosa verificable de API nativa se refleja como instalada', async () => {
+  const e = environment();
+  e.window.navigator.install = () => Promise.resolve({manifestId:'https://tvd.scad.mx/'});
+  const {button,controller,indicator} = e.mount();
+  await button.emit('click');
+  assert.equal(controller.state(), 'installed');
+  assert.equal(indicator.hidden, false);
+  assert.equal(e.storage.get('scad.pwa.instalada.TVD.HUB'), '1');
+});
+test('DataError sin evento no mantiene el botón activo ni silencia el rechazo', async () => {
+  const e = environment();
+  e.window.navigator.install = () => Promise.reject(Object.assign(Error('manifest'),{name:'DataError'}));
+  const {button,controller,message} = e.mount();
+  await button.emit('click');
+  assert.equal(controller.state(), 'unavailable');
+  assert.equal(button.disabled, true);
+  assert.match(message.textContent,/DataError/);
+  assert.equal(e.storage.size,0);
 });
