@@ -7,7 +7,7 @@ Consultar [AGENTS.md](AGENTS.md) y [biblioteca técnica](docs/README.md) antes d
 
 ## Integraciones transversales de la Suite
 
-La transversalidad definida comprende el Asistente IA, los servicios de integración Google Drive y Google Calendar, y el Monitor TVD. Consultar los [criterios aprobados y referencias de integración](docs/README.md#transversalidad-definida-para-la-suite-scad) antes de desarrollar o intervenir estas funciones. El [contrato técnico de integración del Monitor TVD](docs/README.md#monitor-tvd-referencia-técnica) enlaza las fuentes canónicas del reproductor central y el ejemplo NEWS, sin duplicar código. Las demás candidaturas requieren confirmación de alcance.
+La transversalidad definida comprende el Asistente IA, los servicios de integración Google Drive y Google Calendar, el Monitor TVD y la Instalación PWA. Consultar los [criterios aprobados y referencias de integración](docs/README.md#transversalidad-definida-para-la-suite-scad) antes de desarrollar o intervenir estas funciones. El [contrato técnico de integración del Monitor TVD](docs/README.md#monitor-tvd-referencia-técnica) enlaza las fuentes canónicas del reproductor central y el ejemplo NEWS, sin duplicar código. La [Instalación PWA](docs/README.md#instalación-pwa--componente-transversal) dispone de código y diseño comunes en [pwa/instalacion/](pwa/instalacion/), con tutorial único; adoptar desde TVD y nuevas APPs, y gradualmente en las existentes. La publicación del recurso común y la integración operativa quedan pendientes. Las demás candidaturas requieren confirmación de alcance.
 
 ## Backend global SYS
 

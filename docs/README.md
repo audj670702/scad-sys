@@ -6,7 +6,7 @@ Consultar primero [README.md](../README.md) y [AGENTS.md](../AGENTS.md).
 
 ## Transversalidad definida para la Suite SCaD
 
-Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las nuevas APPs y a las existentes conforme se intervengan; no implican por sí mismos una orden de modificación o publicación masiva.
+Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación PWA incorporada el 28-12-2026. Se aplican a las nuevas APPs y a las existentes conforme se intervengan; no implican por sí mismos una orden de modificación o publicación masiva.
 
 | Elemento | Clasificación | Referencia o alcance |
 |---|---|---|
@@ -14,6 +14,7 @@ Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las n
 | Google Drive | Servicio transversal de integración | Conexión y gestión de archivos según el contexto de la APP |
 | Google Calendar | Servicio transversal de integración | Conexión e integración de calendarios según el contexto de la APP |
 | Monitor TVD | Componente transversal de integración | Implementaciones de GESTIÓN y NEWS como referencias de normalización |
+| Instalación PWA | Componente transversal de interfaz y navegador | [Código, diseño y tutorial común](#instalación-pwa--componente-transversal) |
 
 ### Asistente IA
 
@@ -35,7 +36,34 @@ Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las n
 - La asignación de canales a las EO de cualquier APP se rige por el modelo centralizado de TVD: gestión, contratación, suscripciones y capacidades. Si una suscripción de APP incluye derechos de canales, se aplican conforme a ese modelo, sin crear una administración o asignación paralela en la APP.
 - Adoptar el estándar en nuevas APPs y actualizar las anteriores conforme se intervengan. Verificar dependencias y contenidos del modelo legado antes de retirarlo. No se ordena un retiro inmediato de CH00 en producción ni una migración masiva.
 
-**Estado:** transversalidad y criterios definidos. Se incorporaron las bases técnicas del Asistente IA y de Drive/Calendar desde el editor Wix. Monitor TVD cuenta con una referencia técnica contrastada en NEWS y TVD; la referencia GESTIÓN queda pendiente de localizar. No se ha validado una implementación en producción ni cambiado código operativo.
+**Estado:** transversalidad y criterios definidos. Se incorporaron las bases técnicas del Asistente IA y de Drive/Calendar desde el editor Wix. Monitor TVD cuenta con una referencia técnica contrastada en NEWS y TVD; la referencia GESTIÓN queda pendiente de localizar. Instalación PWA cuenta con un componente común registrado y pendiente de adopción operativa. No se ha validado una implementación en producción ni cambiado código operativo.
+
+### Instalación PWA · componente transversal
+
+**Aprobado el 28-12-2026.** Una sola función común de instalación y referencia de estado para la Suite SCaD. Se adopta desde TVD (APP en revisión) y en las nuevas APPs; las demás se incorporan progresivamente cuando se intervengan. No se ordena una migración masiva, modificación de otras APPs ni publicación automática.
+
+**Fuente canónica SYS v0.1.0:** [control y comportamiento](../pwa/instalacion/install.js), [estilo del componente](../pwa/instalacion/install.css) y [pruebas](../tests/pwa-instalacion.test.mjs). La APP aporta su identidad y el lugar de montaje, conserva su propio manifiesto, iconos, URL de inicio, scope, service worker y contexto (APP/EO/HUB según corresponda). No duplicar la función, estilos, carpetas de tutoriales ni contenido multimedia por APP.
+
+#### Elemento y diseño
+
+- Usar un botón semántico de acción «Instalar app», con icono de descarga, texto visible y área táctil mínima de 44 px. Presentarlo en la cabecera o menú de identidad de la APP, con estilo compacto, sin píldoras, animaciones ni protagonismo excesivo. El color se adapta al tema de la APP mediante variables CSS del componente; conservar contraste y foco visible.
+- Tras confirmación de instalación, sustituir el botón por una referencia no interactiva: icono de verificación y texto «App instalada». No mostrar el botón instalable en modo standalone ni marcar una instalación al abrir o cerrar un tutorial, pulsar Instalar o aceptar un prompt sin confirmación. La referencia local se conserva por identidad de manifiesto y contexto, y se revalida cuando el navegador vuelve a ofrecer instalación. El navegador no expone un inventario completo de instalaciones/desinstalaciones; no presentar la marca local como certificación del estado del dispositivo.
+- Antes de que el navegador habilite la instalación nativa, y durante su ejecución, atenuar e inhabilitar el control; no simular que una acción no disponible es operativa.
+
+#### Ejecución normalizada
+
+- **Android / navegadores compatibles:** capturar `beforeinstallprompt` tempranamente, antes de iniciar la APP; impedir la presentación automática y conservar el evento. Debe existir un manifiesto válido, identidad y URL de inicio definitivas, HTTPS y condiciones de instalabilidad del navegador. Al toque directo del botón, invocar `prompt()` sin modal explicativo intermedio, sin esperas previas y sin instrucciones manuales. El usuario confirma en el diálogo nativo. Gestionar cancelación, rechazo y consumo del evento sin marcar instalada; esperar una nueva oportunidad si no hay prompt. Registrar `appinstalled` o ejecución independiente comprobada (`display-mode: standalone` / `navigator.standalone`) como evidencia de instalación. No prometer instalación silenciosa ni apertura de prompt cuando el navegador no lo permite.
+- **iPhone / iPad:** detectar iOS/iPadOS y abrir directamente el tutorial de instalación en un diálogo con reproductor de video, controles nativos, reproducción en línea y cierre. Safari no permite ejecutar el diálogo de instalación nativo de Android; el usuario completa la instalación según el tutorial. No pedir registro, ni marcar instalada al mostrar el video.
+- **Otros entornos:** aplicar ejecución nativa si el navegador ofrece el evento; si no, presentar el control inhabilitado. Evitar instrucciones genéricas de Android.
+
+#### Integración y recurso común
+
+- Cargar el script clásico común en `<head>` sin `defer` ni `async`, para capturar los eventos antes del código principal. Incorporar la hoja de estilo desde el mismo origen público compartido de recursos. Montar una sola vez tras disponer de la interfaz con `SCAD_PWA_INSTALL.mount({ target, app, context, name })`; `target` es el contenedor, `app` identifica la APP, `context` identifica su ámbito de instalación estable y `name` es el nombre visible. No compartir una marca local entre identidades de instalación distintas. El manifiesto es propio de la APP; si cambia su identidad instalable, iniciar un nuevo documento y no reutilizar el prompt anterior.
+- El directorio común de código es [`pwa/instalacion/`](../pwa/instalacion/). La publicación de sus recursos cliente deberá hacerse desde una única ubicación pública HTTPS de recursos compartidos, sin exponer otros archivos internos SYS. Todas las APPs adoptadas referenciarán la misma versión publicada de JS/CSS, sin copias locales; controlar compatibilidad y actualización de caché. **La ubicación de publicación aún no está configurada ni autorizada en esta etapa de biblioteca.**
+- Tutorial inicial: [archivo existente en GESTIÓN](https://github.com/audj670702/gestion/blob/main/assets/tutorial-instalar-app.mp4), recuperado como referencia (blob `285613b4f61fe9886164952ba7f2a1928b6bdeeb`). Su URL compartida inicial es [gestion.scad.mx/assets/tutorial-instalar-app.mp4](https://gestion.scad.mx/assets/tutorial-instalar-app.mp4), referenciada por el componente; no duplicar el MP4 en TVD u otras APPs. El archivo, 13.18 MB, consta en el repositorio de GESTIÓN; no se ha contrastado su reproducción en el dominio. Conservar esa ruta mientras las APPs previas dependan de ella. Cuando se habilite el alojamiento común definitivo, validar el contenido/reproducción del tutorial y trasladarlo una sola vez, actualizando el recurso central sin romper enlaces anteriores.
+- Referencias existentes: [GESTIÓN captura temprana](https://github.com/audj670702/gestion/blob/main/index.html), [ejecución y tutorial](https://github.com/audj670702/gestion/blob/main/js/app.js) y [TVD instalación previa](https://github.com/audj670702/tvd/blob/main/js/install.js). No trasladar literalmente sus fallbacks manuales a la norma común.
+
+**Estado:** componente y estilo registrados en biblioteca SYS; pruebas automatizadas de captura temprana, prompt directo, ausencia de instrucciones, confirmación de instalación, persistencia por contexto, cancelación/rechazo y tutorial iOS aprobadas (6 pruebas simuladas). No se ha publicado el recurso común, ni integrado en TVD u otras APPs. Pendiente: validar instalación real en Android, tutorial real en Safari/iPhone y estabilidad de identidad HUB/EO, incluidas las respuestas del manifiesto y del service worker, antes de publicar TVD. No afirmar instalación real por las simulaciones.
 
 **Otros candidatos:** MNS, Bitácora y Programación no se declaran formalmente transversales hasta confirmar su alcance. Esto no altera los componentes ya existentes ni impide su uso actual.
 
