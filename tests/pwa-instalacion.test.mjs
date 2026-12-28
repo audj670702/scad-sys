@@ -112,7 +112,7 @@ test('iPhone: abre tutorial común y no declara instalada al cerrar', async () =
   const dialog = e.body.children[0];
   const video = dialog.children[1];
   assert.equal(dialog.open, true);
-  assert.equal(video.src, 'https://gestion.scad.mx/assets/tutorial-instalar-app.mp4');
+  assert.equal(video.src, 'https://app.scad.mx/tutorial-ios/iphone-install.mp4');
   assert.equal(video.controls, true);
   await dialog.children[3].emit('click');
   assert.equal(dialog.open, false);
@@ -141,4 +141,17 @@ test('estilo: controles discretos, estado no interactivo y mínimo táctil', () 
   assert.match(css, /:disabled/);
   assert.match(css, /\[hidden\]/);
   assert.doesNotMatch(css, /animation:/);
+});
+
+test('API nativa moderna: ejecución inmediata cuando existe sin evento, sin falso estado instalado', async () => {
+  const e = environment();
+  let calls = 0;
+  e.window.navigator.install = () => { calls++; return Promise.resolve(); };
+  const { controller, button } = e.mount();
+  assert.equal(controller.state(), 'ready');
+  const click = button.emit('click');
+  assert.equal(calls, 1);
+  await click;
+  assert.equal(controller.state(), 'unavailable');
+  assert.equal(e.storage.size, 0);
 });

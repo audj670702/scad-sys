@@ -1,4 +1,4 @@
-/* SCaD SYS · Instalación PWA transversal · v0.1.0
+/* SCaD SYS · Instalación PWA transversal · v0.1.1
  * Cargar como script clásico en <head>, sin defer/async, antes de iniciar la APP.
  * Fuente inicial de tutorial compartida; no copiar el MP4 a nuevas APPs.
  */
@@ -6,14 +6,14 @@
   'use strict';
   if (win.SCAD_PWA_INSTALL) return;
 
-  const VERSION = '0.1.0';
-  const TUTORIAL_URL = 'https://gestion.scad.mx/assets/tutorial-instalar-app.mp4';
+  const VERSION = '0.1.1';
+  const TUTORIAL_URL = 'https://app.scad.mx/tutorial-ios/iphone-install.mp4';
   const doc = win.document;
   const nav = win.navigator;
   const display = win.matchMedia('(display-mode: standalone)');
   const ios = /iPad|iPhone|iPod/.test(nav.userAgent) ||
     (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
-  let pending = null, installedEvent = false, mounted = null, busy = false;
+  let pending = null, installedEvent = false, mounted = null, busy = false, nativeUnavailable = false;
 
   function standalone() { return display.matches || nav.standalone === true; }
   function readConfirmed() {
@@ -32,7 +32,7 @@
   function state() {
     if (confirmed()) return 'installed';
     if (busy) return 'busy';
-    if (ios || pending) return 'ready';
+    if (ios || pending || (!nativeUnavailable && typeof nav.install === 'function')) return 'ready';
     return 'unavailable';
   }
   function render() {
@@ -91,12 +91,18 @@
     if (!mounted || state() !== 'ready') return;
     if (ios) { tutorial(); return; }
     const event = pending;
-    if (!event) return;
+    const direct = !event && !nativeUnavailable && typeof nav.install === 'function';
+    if (!event && !direct) return;
     pending = null;
     busy = true;
     render();
     try {
       // Debe ejecutarse directamente desde el toque, sin await previo ni modal propio.
+      if (direct) {
+        nativeUnavailable = true;
+        await nav.install();
+        return;
+      }
       await event.prompt();
       // Aceptar la solicitud no certifica que la instalación haya concluido.
       await event.userChoice;
@@ -112,6 +118,7 @@
   win.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     pending = event;
+    nativeUnavailable = false;
     installedEvent = false;
     remember(false);
     render();
