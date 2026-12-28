@@ -43,6 +43,8 @@ Criterios aprobados por el responsable de SCaD el 25-12-2026. Se aplican a las n
 
 - **GESTIÓN:** [fuentes privadas Wix y esquemas CMS](https://github.com/audj670702/scad-gestion), [PWA y documentación cliente](https://github.com/audj670702/gestion). Revisar las instrucciones de ambos repositorios según el alcance; mantener las fuentes compartidas en SYS.
 
+- **MRD / NEWS:** [referencia técnica del Panel MRD](https://github.com/audj670702/news/blob/main/docs/mrd-panel.md), asociada a [la PWA NEWS](https://github.com/audj670702/news). Las fuentes Wix se conservan en respaldos privados autorizados; verificar la versión operativa antes de intervenir.
+
 ## Estado de la biblioteca
 
 ### Identidad, autenticación y contexto (AUT + CTX)
