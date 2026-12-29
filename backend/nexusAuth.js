@@ -1,6 +1,7 @@
 // backend/nexusAuth.js
 // ─────────────────────────────────────────────────────────────
-// NEXUS · Token firmado (HMAC-SHA256, formato JWT HS256) · v0.1.5
+// NEXUS · Token firmado (HMAC-SHA256, formato JWT HS256) · v0.1.6
+// v0.1.6: VEN se agrega a las apps que reciben token SYS.
 // v0.1.5: GESTION se agrega a las apps que reciben token SYS.
 // v0.1.4: REDES se agrega a las apps que reciben token SYS.
 // v0.1.3: CPC se agrega a las apps que reciben token SYS (normalización CPC).
@@ -21,7 +22,7 @@ import { response } from 'wix-http-functions';
 const SECRET_NAME = 'NEXUS_TOKEN_SECRET';
 const DEFAULT_TTL_SEC = 8 * 60 * 60;   // 8 horas (un turno)
 const CLOCK_SKEW_SEC = 60;             // tolerancia de reloj
-const APPS_VALIDAS = ['NEXUS', 'MNS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD'];
+const APPS_VALIDAS = ['NEXUS', 'MNS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD','VEN'];
 
 // ── Secreto (se cachea mientras el contenedor siga vivo) ─────
 let _secretCache = null;

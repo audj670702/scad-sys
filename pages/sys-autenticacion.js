@@ -1,4 +1,5 @@
 // SYS · AUT + CTX · Velo página v0.1.0
+// v0.1.13: VEN recibe identidad exclusivamente por token y retorno limitado a ventas.scad.mx.
 // v0.1.12: GESTION recibe token SYS (identidad sólo por token, como NEXUS).
 // v0.1.11: REDES recibe token SYS. Un usuario de REDES sin empresa se envía al
 //          Panel REDES (/gestion-redes), donde compra PLAN REDES y registra su EO.
@@ -27,12 +28,12 @@ import {
 
 import { issueAppToken } from 'backend/sysToken.web';
 
-const VERSION = 'SYS_AUTH_CTX_VELO_v0.1.12';
+const VERSION = 'SYS_AUTH_CTX_VELO_v0.1.13';
 
 // ── TOKEN (paso 2 del plan) ──────────────────────────────────
 // Apps que reciben token firmado al regresar del login.
 // v0.1.10: CPC se incorpora al token SYS.
-const APPS_CON_TOKEN = ['NEXUS', 'MNS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD'];
+const APPS_CON_TOKEN = ['NEXUS', 'MNS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD','VEN'];
 
 // false = periodo de transición: si el token falla, el usuario
 //         entra igual que antes (NEXUS todavía no lo exige).
@@ -43,7 +44,7 @@ const TOKEN_OBLIGATORIO = true;
 // Apps que ya NO reciben memberId / enteOperador / codigoContexto en la
 // dirección de regreso: su identidad viaja sólo en el token (#t=).
 // Las demás apps siguen recibiendo esos datos como hasta hoy.
-const APPS_SOLO_TOKEN = ['NEXUS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD'];
+const APPS_SOLO_TOKEN = ['NEXUS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD','VEN'];
 
 // REDES: el alta de la Operadora la hace el propio titular en su Panel (autoservicio)
 const URL_PANEL_REDES = 'https://www.scad.mx/gestion-redes';
@@ -1383,6 +1384,7 @@ const url = new URL(raw);
 if (url.protocol !== 'https:') return '';
 
 const host = url.hostname.toLowerCase();
+        if (APP === 'VEN' && (host !== 'ventas.scad.mx' || url.port || url.username || url.password)) return '';
 
 if (host === 'scad.mx' || host.endsWith('.scad.mx')) {
 

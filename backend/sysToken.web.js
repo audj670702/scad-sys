@@ -1,6 +1,7 @@
 // backend/sysToken.web.js
 // ─────────────────────────────────────────────────────────────
-// SYS · Emisión de token para NEXUS / MNS / CPC / REDES / GESTION   v0.1.3
+// SYS · Emisión de token para NEXUS / MNS / CPC / REDES / GESTION   v0.1.4
+// v0.1.4: VEN se incorpora al token SYS.
 // v0.1.3: GESTION se incorpora al token SYS.
 // v0.1.2: REDES se incorpora al token SYS.
 // v0.1.1: CPC se incorpora al token SYS (normalización CPC).
@@ -16,7 +17,7 @@ import { currentMember } from 'wix-members-backend';
 import { signNexusToken } from 'backend/nexusAuth';
 import { getUsrContext } from 'backend/scadUsr.web';
 
-const APPS_CON_TOKEN = ['NEXUS', 'MNS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD'];
+const APPS_CON_TOKEN = ['NEXUS', 'MNS', 'CPC', 'REDES', 'LOT', 'GESTION','MRD','VEN'];
 
 // datos = { app: 'NEXUS' | 'MNS' | 'CPC' | 'REDES', enteOperador: '...' (opcional) }
 // devuelve { ok: true, token, exp }  o  { ok: false, mensaje }

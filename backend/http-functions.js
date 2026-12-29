@@ -11678,3 +11678,17 @@ export async function post_scadIaGestion(request){
   return iaGestionReply(503,{ok:false,mensaje:'El asistente no está disponible por el momento.'});
  }
 }
+
+// SCaD VENTAS · rutas públicas v0.1.0
+// Agregar al http-functions.js vigente, sin sustituir los demás endpoints.
+import {venHTTP,venOptions} from 'backend/venHttp';
+export function options_venTiendas(r){return venOptions(r);}
+export function get_venTiendas(r){return venHTTP(r,'tiendas');}
+export function options_venCatalogo(r){return venOptions(r);}
+export function get_venCatalogo(r){return venHTTP(r,'catalogo');}
+export function options_venContexto(r){return venOptions(r);}
+export function get_venContexto(r){return venHTTP(r,'contexto');}
+export function options_venPedidos(r){return venOptions(r);}
+export function get_venPedidos(r){return venHTTP(r,'pedidos');}
+export function options_venCrearPedido(r){return venOptions(r);}
+export function post_venCrearPedido(r){return venHTTP(r,'crearPedido');}

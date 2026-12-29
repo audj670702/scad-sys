@@ -629,7 +629,8 @@ const PANEL_ADM_POR_APP = {
         NEXUS: "/nexus-panel",
         RESIDENCIAL: "https://residencial.scad.mx",
         REDES: "/gestion-redes",
-        GESTION: "/panel-gestion"
+        GESTION: "/panel-gestion",
+        VEN: "/panel-ventas" // Integración VEN v0.1.0
     };
 const panelAdm = PANEL_ADM_POR_APP[app];
 if (!panelAdm) {
