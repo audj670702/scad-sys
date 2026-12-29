@@ -2,7 +2,7 @@
 
 Fecha: 2026-12-29. Estado: cambios guardados en borrador Wix, sin publicación.
 
-- APP: VEN, MULTIEMPRESA, origen https://ventas.scad.mx; registro en MNS_Apps con activo=false hasta piloto.
+- APP: VEN, MULTIEMPRESA, origen https://ventas.scad.mx; registro en MNS_Apps con activo=true desde el 29/12/2026 para alta ordinaria de EO; todavía sin publicación de VENTAS.
 - Emisión y firma de token: nexusAuth v0.1.6 y sysToken.web v0.1.4. SYS AUT+CTX v0.1.13: sólo token #t= y retorno HTTPS restringido a ventas.scad.mx.
 - SYS Panel: navegación a /panel-ventas con contexto scadEO.
 - API Wix: venTiendas, venCatalogo, venContexto, venPedidos y venCrearPedido; wrappers en http-functions.js, implementación en backend/venHttp.js y biblioteca privada scad-ventas.
