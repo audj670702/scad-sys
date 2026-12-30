@@ -11692,3 +11692,6 @@ export function options_venPedidos(r){return venOptions(r);}
 export function get_venPedidos(r){return venHTTP(r,'pedidos');}
 export function options_venCrearPedido(r){return venOptions(r);}
 export function post_venCrearPedido(r){return venHTTP(r,'crearPedido');}
+
+export function options_venFavoritos(r){return venOptions(r);}
+export function post_venFavoritos(r){return venHTTP(r,'favorito');}

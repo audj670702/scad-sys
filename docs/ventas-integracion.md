@@ -12,3 +12,7 @@ Fecha: 2026-12-29. Estado: integración publicada y verificada en Wix y cliente 
 - Verificación: código Velo vigente cotejado contra biblioteca antes del cambio, cambios guardados y releídos en Wix; cinco archivos SYS superan node --check, dominio VEN 8/8 pruebas. Prueba de producción: endpoint venTiendas, carga de tienda, módulos de acceso/usuarios y retorno, autenticación SYS con usuario existente y consulta de historial; el alta nueva y el pedido real sin cobro requieren prueba con un producto. Cliente v0.1.2 publicado y verificado: carrito sin sesión redirige a SYS, retorna autenticado, abre/cierra y permite consultar historial. Pago electrónico y fidelidad pendientes.
 
 No añadir modelos de credenciales, roles ni registro alternativos en VENTAS.
+
+
+## VEN v0.1.3 · Preparada para publicación
+SYS AUT+CTX v0.1.14: para APP VEN y `eo` en returnUrl, filtra EO pública/localizable y verifica destino con los servicios SYS de registro/admisión y emisión token. No cambia otras APPs. HTTP agrega opciones y POST venFavoritos (conductor venHttp). El acceso Panel es visible según permiso ADM devuelto desde el USR real; el panel sigue validando sesión Wix y EO. Favoritos privados por EO/USR/artículo. Código vigente cotejado en IDE antes del cambio y sincronizado; ver [documentación privada VENTAS](https://github.com/audj670702/scad-ventas/blob/main/docs/sys-integracion.md).
