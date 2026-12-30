@@ -1,0 +1,23 @@
+# SYS · Servicio transversal de pagos de EO
+Fecha: 30-12-2026. **Alcance aprobado; infraestructura Stripe registrada; implementación operativa pendiente.** Piloto APP VEN, EO021, sin cobros reales.
+## Premisas
+- SCaD presta infraestructura SaaS, no concentra ni redistribuye importe de ventas. Cada EO es titular de su relación con el proveedor y de los cobros propios.
+- Registro y autorización SYS; ADM Principal autoriza vinculación y modalidades. Contexto APP + EO SYS, no se utiliza código/sesión declarada como permiso. Compartir una cuenta entre APPs/EOs exigiría autorización expresa y una política dedicada.
+- Cuenta Stripe **SCaD PAGOS** (México), nombre público SCaD PAGOS, sitio institucional https://www.scad.mx y descriptor SCAD PAGOS, independientes de la cuenta SCaD vinculada a Wix. Cuenta activa, Payments y preferencias Connect confirmadas el 30-12; cobros directos, onboarding alojado por Stripe, Dashboard completo de comerciantes, modelo de responsabilidades Stripe. Revisión de perfil y claves pendientes; no se verificó un cobro. Sandbox independiente disponible. No almacenar claves en GitHub, chats o frontend.
+- El módulo comercial SYS/Wix Pricing Plans para suscripciones SCaD no se altera.
+## Modalidades
+1. Stripe Connect: conectar y verificar elegibilidad; cobros directos (sin application fee inicial); Stripe aloja incorporación y checkout. No prometer reutilización de cualquier cuenta existente: depende de elegibilidad de Stripe.
+2. Mercado Pago: autorización OAuth por comercio; pendiente cuenta integradora y confirmación del modelo comercial, sin split/comisión SCaD inicial.
+3. Transferencia bancaria directa: instrucciones y validación autorizada por la EO; ningún comprobante por sí mismo acredita pago. Efectivo: confirmación de recepción por ADM autorizado.
+## Contrato
+SYS valida identidad, APP/EO, proveedor y estado; persistencia privada por APP/EO/proveedor/entorno. Ingresos y estados de pago separados de pedido/entrega. Cada APP aporta referencia de operación, importe inmutable calculado en servidor y reglas de cumplimiento. El backend genera cada sesión de cobro; verificar firma de webhook sobre cuerpo original y consultar proveedor, importe, moneda, cuenta, referencia e idempotencia; nunca confirmar por retorno de navegador. No almacenar tarjetas. Las notificaciones deben ser reintentables y conciliables. Incorporar reembolsos y control de doble pago antes de producción.
+## Entregas
+- Fase 1: vinculación Stripe sandbox por ADM Principal; configuración visible en panel VENTAS. Claves de prueba en Wix Secrets Manager y verificación de cuenta de prueba. No habilitar medios en checkout sin aprobación.
+- Fase 2: preparación de pedidos/reservas de inventario, expiración, concurrencia, importes y pago único por operación; motor de Checkout de prueba, webhooks firmados, conciliación, persistencia y venta después de validación.
+- Fase 3: métodos manuales y Mercado Pago; reembolsos; pruebas integrales (EO distinta, solicitante, precio alterado, evento duplicado/fuera de orden, fallos de red). Habilitación real solo previa autorización y validación.
+- Adopción progresiva por APP, sin cambios masivos.
+## Documentación oficial
+- [Stripe Connect SaaS](https://docs.stripe.com/connect/saas)
+- [Accounts v2 responsabilidades](https://docs.stripe.com/connect/accounts-v2/connected-account-configuration)
+- [Stripe Checkout directo](https://docs.stripe.com/connect/direct-charges)
+- [Mercado Pago OAuth](https://www.mercadopago.com.mx/developers/es/docs/security/oauth/creation)
