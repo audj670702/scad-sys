@@ -1,0 +1,5 @@
+{
+  "version":"0.1.0",
+  "estado":"propuesto, no creado en Wix",
+  "colecciones":[{"id":"SYS_PagosConexiones","permissions":{"insert":"ADMIN","update":"ADMIN","remove":"ADMIN","read":"ADMIN"},"fields":[{"key":"app","type":"TEXT"},{"key":"eoId","type":"TEXT"},{"key":"proveedor","type":"TEXT"},{"key":"entorno","type":"TEXT"},{"key":"accountId","type":"TEXT"},{"key":"fechaAlta","type":"DATETIME"},{"key":"creacionNombre","type":"TEXT"}],"unique":"_id derivado de APP + EO SYS + proveedor + entorno; no reutilizar cuentas de otras EOs"}]
+}
