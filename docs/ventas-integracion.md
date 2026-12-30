@@ -14,5 +14,6 @@ Fecha: 2026-12-29. Estado: integración publicada y verificada en Wix y cliente 
 No añadir modelos de credenciales, roles ni registro alternativos en VENTAS.
 
 
-## VEN v0.1.3 · Preparada para publicación
+## VEN v0.1.3 · Publicada y verificada
 SYS AUT+CTX v0.1.14: para APP VEN y `eo` en returnUrl, filtra EO pública/localizable y verifica destino con los servicios SYS de registro/admisión y emisión token. No cambia otras APPs. HTTP agrega opciones y POST venFavoritos (conductor venHttp). El acceso Panel es visible según permiso ADM devuelto desde el USR real; el panel sigue validando sesión Wix y EO. Favoritos privados por EO/USR/artículo. Código vigente cotejado en IDE antes del cambio y sincronizado; ver [documentación privada VENTAS](https://github.com/audj670702/scad-ventas/blob/main/docs/sys-integracion.md).
+Validación real: cliente v0.1.3 publicado en GitHub Pages, panel v0.1.2 publicado en Wix; acceso invitado a Favoritos pasó por SYS, retornó autenticado al mismo EO021, mostró Panel y abrió panel administrativo EO021. Catálogo vacío: pendiente alta USU nueva y prueba de persistencia de favorito con artículo real, sin cobros.
