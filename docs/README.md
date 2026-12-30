@@ -6,7 +6,7 @@ Consultar primero [README.md](../README.md) y [AGENTS.md](../AGENTS.md).
 
 ## Transversalidad definida para la Suite SCaD
 
-Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación PWA incorporada el 28-12-2026. Se aplican a las nuevas APPs y a las existentes conforme se intervengan; no implican por sí mismos una orden de modificación o publicación masiva.
+Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación PWA incorporada el 28-12-2026; servicio de pagos de EO aprobado el 30-12-2026. Se aplican a las nuevas APPs y a las existentes conforme se intervengan; no implican por sí mismos una orden de modificación o publicación masiva.
 
 | Elemento | Clasificación | Referencia o alcance |
 |---|---|---|
@@ -15,6 +15,7 @@ Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación
 | Google Calendar | Servicio transversal de integración | Conexión e integración de calendarios según el contexto de la APP |
 | Monitor TVD | Componente transversal de integración | Implementaciones de GESTIÓN y NEWS como referencias de normalización |
 | Instalación PWA | Componente transversal de interfaz y navegador | [Código, diseño y tutorial común](#instalación-pwa--componente-transversal) |
+| Pagos de EO | Servicio transversal de integración | [Arquitectura y piloto VENTAS](pagos.md) · cobros propios de cada EO |
 
 ### Asistente IA
 
@@ -37,6 +38,10 @@ Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación
 - Adoptar el estándar en nuevas APPs y actualizar las anteriores conforme se intervengan. Verificar dependencias y contenidos del modelo legado antes de retirarlo. No se ordena un retiro inmediato de CH00 en producción ni una migración masiva.
 
 **Estado:** transversalidad y criterios definidos. Se incorporaron las bases técnicas del Asistente IA y de Drive/Calendar desde el editor Wix. Monitor TVD cuenta con una referencia técnica contrastada en NEWS y TVD; la referencia GESTIÓN queda pendiente de localizar. Instalación PWA cuenta con distribución común publicada y primera integración TVD v0.4.29 verificada en navegador; v0.1.2 ajusta la ejecución nativa, integrada en TVD v0.4.30. La comprobación física de instalación sigue pendiente.
+
+### Pagos de EO · servicio transversal
+
+**Aprobado el 30-12-2026.** SYS proporciona el núcleo compartido para vinculación de cuentas, modalidades, procesamiento y confirmación; las APPs conservan la lógica específica de pedidos, conceptos, inventario, prestación, ventas y fidelidad. Identidad y permisos mediante SYS; cuentas y pagos aislados por APP/EO. VENTAS es el piloto. La cuenta SCaD PAGOS de Stripe Connect es independiente de SCaD vinculada a Wix y el módulo comercial de suscripciones propias. El ADM Principal configura por autoservicio, sin credenciales técnicas. No se habilita cobro real ni se ordena migración masiva. [Alcance técnico y estado](pagos.md).
 
 ### Instalación PWA · componente transversal
 
