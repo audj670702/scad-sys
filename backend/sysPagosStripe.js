@@ -1,4 +1,4 @@
-// SCaD SYS · pagos de EO · Stripe Connect V2 · v0.1.0 (solo sandbox)
+// SCaD SYS · pagos de EO · Stripe Connect V2 · v0.1.1 (solo sandbox)
 export const API_VERSION='2026-12-16.endive';
 export const STRIPE_SECRET_NAME='SCAD_STRIPE_TEST_SECRET';
 export const esCuenta=id=>typeof id==='string'&&/^acct_[A-Za-z0-9]+$/.test(id);
@@ -51,7 +51,7 @@ export function crearStripeSandbox({fetch,getSecret}){
       if(!esCuenta(accountId))fail('STRIPE_INTEGRIDAD','Referencia de cuenta inválida.');
       const result=await request('account_links',{method:'POST',body:{
         account:accountId,use_case:{type:'account_onboarding',account_onboarding:{
-          configurations:['merchant'],return_url:returnUrl,refresh_url:returnUrl
+          return_url:returnUrl,refresh_url:returnUrl
         }}
       }});
       if(result.account!==accountId||!esEnlaceStripe(result.url))fail('STRIPE_PROTOCOLO','Stripe no proporcionó un enlace válido.');
