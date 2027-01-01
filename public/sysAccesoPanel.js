@@ -1,5 +1,5 @@
 // =====================================================
-// public/sysAccesoPanel.js · v0.1.0
+// public/sysAccesoPanel.js · v0.1.1
 // SCaD SYS · GESTIÓN DE ACCESO y GESTIÓN DE USUARIOS de la EO
 // Conexión de las pantallas HTML SYS con cualquier Panel ADM EO (Velo)
 // =====================================================
@@ -277,6 +277,7 @@ export function sysUsuariosConectarPanel({ html, app, contexto, alInicio, etique
          eo: ctx.eo,
          items: lista(usuarios.items),
          rolesConfigurables: etiquetas?.ok ? lista(etiquetas.roles) : [],
+         rolesNativos: etiquetas?.ok ? lista(etiquetas.rolesNativos) : [],
          etiquetasRoles: etiquetas?.ok ? (etiquetas.etiquetas || {}) : {},
          rolesDisponibles: etiquetas?.ok === true,
          errorRoles: etiquetas?.ok ? '' : (etiquetas?.mensaje || 'No se pudo cargar la configuración de roles.'),

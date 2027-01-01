@@ -160,3 +160,6 @@ Requiere los paquetes `@wix/pricing-plans` y `@wix/essentials` en el sitio, los 
 ## Seguridad
 
 Repositorio privado. No subir claves ni secretos. La identidad siempre se obtiene en el backend, desde la sesión de Wix o el token SYS verificado, nunca del navegador.
+
+## Desarrollo · Gestión de usuarios y roles (01-ene-2027)
+[Contrato técnico](docs/usuarios-roles.md). Versiones preparadas, no publicadas: sys.web.js v0.11.24, sysAccesoPanel.js v0.1.1, sysGestionUsuarios.html v0.4.11. El estado publicado no cambia; consultar el documento para autorización, validación y compatibilidad.

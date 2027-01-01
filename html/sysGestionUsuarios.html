@@ -133,7 +133,7 @@ button{cursor:pointer}
       <div class="title">
         <h1 id="moduleTitle">Gestión de usuarios</h1>
       </div>
-      <div class="version">v0.4.10</div>
+      <div class="version">v0.4.11</div>
     </div>
   </div>
 
@@ -211,7 +211,7 @@ button{cursor:pointer}
 
       <div class="roles">
         <div class="roles-title">Roles</div>
-        <div class="roles-note">USU es base. ADM concede acceso al Panel ADM EO.</div>
+        <div class="roles-note">USU es obligatorio. Sólo el ADM Principal puede asignar o retirar ADM. Los roles de sistema no se renombran.</div>
         <div class="role-grid">
           <label class="role locked"><input id="roleUSU" type="checkbox" checked disabled><b>USU</b><span>Usuario</span></label>
           <label class="role"><input id="roleADM" type="checkbox"><b>ADM</b><span>Panel ADM</span></label>
@@ -274,9 +274,9 @@ const SOURCE='SCAD_PAEO_USERS';
 const SOURCE_VELO='SCAD_PAEO_USERS_VELO';
 const $=s=>document.querySelector(s);
 
-// v0.4.10 · opciones y términos que manda cada APP (por omisión, como v0.4.9).
+// v0.4.11 · opciones y términos que manda cada APP (por omisión, como v0.4.9).
 let appOpts={planesDePago:true},terminos={usuario:'usuario',usuarios:'usuarios'};
-let state={eo:null,items:[],selected:null,busy:false,currentAdmin:null,pendingSave:null,capacidadUsuarios:null,sort:{key:'usuario',dir:'asc'},rolesConfigurables:['A','B','C'],etiquetasRoles:{},rolesDisponibles:false};
+let state={eo:null,items:[],selected:null,busy:false,currentAdmin:null,pendingSave:null,capacidadUsuarios:null,sort:{key:'usuario',dir:'asc'},rolesConfigurables:['A','B','C'],rolesNativos:[],etiquetasRoles:{},rolesDisponibles:false};
 
 function post(action,payload={}){
   parent.postMessage({source:SOURCE,action,payload},'*');
@@ -286,7 +286,7 @@ function esc(v=''){
 }
 function bool(v){return v===true}
 function rolesOf(x={}){
-  const allowed=['USU','ADM',...state.rolesConfigurables];
+  const allowed=['USU','ADM',...state.rolesNativos,...state.rolesConfigurables];
   const input=Array.isArray(x.roles)?x.roles:[];
   const set=new Set(input.map(v=>String(v||'').trim().toUpperCase()).filter(v=>allowed.includes(v)));
   set.add('USU');
@@ -294,13 +294,13 @@ function rolesOf(x={}){
 }
 function selectedRoles(){
   return ['USU',...($('#roleADM').checked?['ADM']:[]),
-    ...state.rolesConfigurables.filter(r=>document.querySelector('[data-role="'+r+'"]').checked)];
+    ...[...state.rolesNativos,...state.rolesConfigurables].filter(r=>document.querySelector('[data-role="'+r+'"]').checked)];
 }
 function roleLabel(role){
-  return role==='USU'?'Usuario':role==='ADM'?'Panel ADM':(state.etiquetasRoles[role]||'Rol '+role);
+  return role==='USU'?'Usuario':role==='ADM'?'Panel ADM':role==='PDV'?'Punto de venta':(state.etiquetasRoles[role]||'Rol '+role);
 }
 function renderRoleConfiguration(){
-  $('#configurableRoles').innerHTML=state.rolesConfigurables.map(r=>
+  $('#configurableRoles').innerHTML=[...state.rolesNativos,...state.rolesConfigurables].map(r=>
     `<label class="role"><input data-role="${esc(r)}" type="checkbox"><b>${esc(r)}</b><span>${esc(roleLabel(r))}</span></label>`).join('');
   $('#roleLabels').innerHTML=state.rolesConfigurables.map(r=>
     `<label>${esc(r)}<input data-label-role="${esc(r)}" maxlength="60" value="${esc(roleLabel(r))}"></label>`).join('');
@@ -419,8 +419,8 @@ function openUser(id){
   const roles=rolesOf(x);
   $('#roleUSU').checked=true;
   $('#roleADM').checked=roles.includes('ADM');
-  state.rolesConfigurables.forEach(r=>{document.querySelector('[data-role="'+r+'"]').checked=roles.includes(r)});
-  $('#roleADM').disabled=!state.rolesDisponibles||x.esAdmPrincipal===true;
+  ;[...state.rolesNativos,...state.rolesConfigurables].forEach(r=>{document.querySelector('[data-role="'+r+'"]').checked=roles.includes(r)});
+  $('#roleADM').disabled=!state.rolesDisponibles||x.esAdmPrincipal===true||state.currentAdmin?.esAdmPrincipal!==true;
   document.querySelectorAll('[data-role]').forEach(input=>{input.disabled=!state.rolesDisponibles});
   setNotice('');
   $('#modal').classList.add('on');
@@ -592,9 +592,10 @@ window.addEventListener('message',event=>{
 
   if(m.type==='CONTEXT'){
     state.eo=m.payload?.eo||null;
-    state.items=Array.isArray(m.payload?.items)?m.payload.items:[];
+    state.items=Array.isArray(m.payload?.items)?m.payload.items.filter(x=>!x.esAdmSys||x.esAdmPrincipal):[];
     state.currentAdmin=m.payload?.currentAdmin||null;
     state.capacidadUsuarios=m.payload?.capacidadUsuarios||null;
+    state.rolesNativos=Array.isArray(m.payload?.rolesNativos)?m.payload.rolesNativos.filter(r=>r==='PDV'):[];
     state.rolesConfigurables=Array.isArray(m.payload?.rolesConfigurables)?m.payload.rolesConfigurables:['A','B','C'];
     state.etiquetasRoles=m.payload?.etiquetasRoles||{};
     state.rolesDisponibles=m.payload?.rolesDisponibles===true;
