@@ -143,3 +143,7 @@ https://tvd.scad.mx/?monitor=1&embed=1&canal=CH05
 No se declara vigente ningún código por su sola presencia en GitHub.
 
 Incorporar documentación conforme se auditen o intervengan componentes. Conservar las rutas existentes de código (`backend/`, `html/`, `tests/`, `tvd/`) hasta que se justifique un cambio. No duplicar código ni documentación.
+
+
+## Desarrollo en curso · usuarios, roles y admSYS (01-ene-2027)
+[Contrato técnico en rama de desarrollo](https://github.com/audj670702/scad-sys/blob/vent-usuarios-pdv/docs/usuarios-roles.md): rol ADM reservado a admPrincipal, admSYS-only silencioso y protegido, PDV nativo VEN. SYS v0.11.24 / conector v0.1.1 / HTML v0.4.11 preparados; 4 pruebas simuladas superadas. No integrados ni publicados en Wix; las fuentes de producción de main no se sustituyen.
