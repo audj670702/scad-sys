@@ -145,4 +145,4 @@ No se declara vigente ningún código por su sola presencia en GitHub.
 Incorporar documentación conforme se auditen o intervengan componentes. Conservar las rutas existentes de código (`backend/`, `html/`, `tests/`, `tvd/`) hasta que se justifique un cambio. No duplicar código ni documentación.
 
 ## Gestión de usuarios · roles y cuenta institucional
-[Contrato técnico SYS de usuarios y roles](usuarios-roles.md): rol USU obligatorio, ADM delegado asignable sólo por admPrincipal, admSYS silencioso y protegido por referencia, PDV nativo exclusivo VEN. Fuente v0.11.24 / conector v0.1.1 / HTML v0.4.11 **en desarrollo; no publicada**. Cotejo de Wix pendiente.
+[Contrato técnico SYS de usuarios y roles](usuarios-roles.md): rol USU obligatorio, ADM delegado asignable sólo por admPrincipal, admSYS silencioso y protegido por referencia, PDV nativo exclusivo VEN. Fuente v0.11.24 / conector v0.1.1 / HTML v0.4.11 **integrada en borrador Wix; vista previa VEN comprobada, no publicada**.
