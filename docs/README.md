@@ -146,4 +146,4 @@ Incorporar documentación conforme se auditen o intervengan componentes. Conserv
 
 
 ## Desarrollo en curso · usuarios, roles y admSYS (01-ene-2027)
-[Contrato técnico en rama de desarrollo](https://github.com/audj670702/scad-sys/blob/vent-usuarios-pdv/docs/usuarios-roles.md): rol ADM reservado a admPrincipal, admSYS-only silencioso y protegido, PDV nativo VEN. SYS v0.11.24 / conector v0.1.1 / HTML v0.4.11 preparados; 4 pruebas simuladas superadas. No integrados ni publicados en Wix; las fuentes de producción de main no se sustituyen.
+[Contrato técnico en rama de desarrollo](https://github.com/audj670702/scad-sys/blob/vent-usuarios-pdv/docs/usuarios-roles.md): rol ADM reservado a admPrincipal, admSYS-only silencioso y protegido, PDV nativo VEN. SYS v0.11.24 / conector v0.1.1 / HTML v0.4.11 preparados; 4 pruebas simuladas superadas. Integrados en borrador Wix y comprobados en vista previa de VEN (01-ene-2027); no publicados. Las fuentes de producción de main no se sustituyen.
