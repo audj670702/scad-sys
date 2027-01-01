@@ -144,6 +144,5 @@ No se declara vigente ningún código por su sola presencia en GitHub.
 
 Incorporar documentación conforme se auditen o intervengan componentes. Conservar las rutas existentes de código (`backend/`, `html/`, `tests/`, `tvd/`) hasta que se justifique un cambio. No duplicar código ni documentación.
 
-
-## Desarrollo en curso · usuarios, roles y admSYS (01-ene-2027)
-[Contrato técnico en rama de desarrollo](https://github.com/audj670702/scad-sys/blob/vent-usuarios-pdv/docs/usuarios-roles.md): rol ADM reservado a admPrincipal, admSYS-only silencioso y protegido, PDV nativo VEN. SYS v0.11.24 / conector v0.1.1 / HTML v0.4.11 preparados; 4 pruebas simuladas superadas. Integrados en borrador Wix y comprobados en vista previa de VEN (01-ene-2027); no publicados. Las fuentes de producción de main no se sustituyen.
+## Gestión de usuarios · roles y cuenta institucional
+[Contrato técnico SYS de usuarios y roles](usuarios-roles.md): rol USU obligatorio, ADM delegado asignable sólo por admPrincipal, admSYS silencioso y protegido por referencia, PDV nativo exclusivo VEN. Fuente v0.11.24 / conector v0.1.1 / HTML v0.4.11 **publicada en Wix; producción VEN EO021 verificada (01-ene-2027)**. Otras interfaces APP no se sustituyeron; validación transversal pendiente.
