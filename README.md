@@ -13,7 +13,7 @@ La transversalidad definida comprende el Asistente IA, los servicios de integrac
 
 | Archivo | Destino en Wix |
 |---|---|
-| `backend/sys.web.js` v0.11.23 | `backend/sys.web.js` |
+| `backend/sys.web.js` v0.11.24 | `backend/sys.web.js` |
 | `backend/nexusAuth.js` v0.1.5 | `backend/nexusAuth.js` |
 | `backend/sysPerfilCore.js` v0.2.0 | `backend/sysPerfilCore.js` |
 | `backend/tvdComercial.js` v1.3.0 | `backend/tvdComercial.js` |
@@ -50,7 +50,7 @@ Copias recuperadas directamente del editor Wix el 25-12-2026 (estado de edición
 | `html/sysTopBar.html` | v0.5.1 | `#htmlTopBar` |
 | `html/sysAccesosPanel.html` | v1.4.9 | `#htmlAccesosPanel` |
 | `html/sysEO.html` | v0.5.3 | `#htmlEO` |
-| `public/sysAccesoPanel.js` | v0.1.0 | `public/sysAccesoPanel.js` |
+| `public/sysAccesoPanel.js` | v0.1.1 | `public/sysAccesoPanel.js` |
 
 El Panel SYS central gestiona sesión Wix, navegación, EO, administradores y condiciones contractuales. Delega la autorización de programas, Asistente IA y configuración de límites TVD en `backend/sysCapacitacion.web.js`, `backend/scadIaAdmin.web.js` y `backend/tvdSysConfig.web.js` respectivamente; esos componentes y sus dependencias se documentarán en los bloques correspondientes. En el editor se identificó `#htmlAutProgramas` (v0.3.1), cuya fuente queda pendiente. `#htmlAsistenteIA` v0.1.2 está incorporado en el bloque Asistente IA.
 
@@ -61,7 +61,7 @@ El módulo público `sysAccesoPanel.js` conecta los HTML compartidos de Gestión
 | Archivo | Componente en Wix |
 |---|---|
 | `html/sysGestionAcceso.html` v0.1.10 | `#htmlGestionAcceso` |
-| `html/sysGestionUsuarios.html` v0.4.10 | `#htmlGestionUsuarios` |
+| `html/sysGestionUsuarios.html` v0.4.11 | HTML canónico integrado en VEN; otros paneles conservan sus versiones |
 
 Los usan NEXUS y LOT. Desde v0.1.9 / v0.4.10 cada APP puede mandar en `CONTEXT`: `opciones.planesDePago:false` (oculta Plan de pago), `terminos` (`usuario`/`usuarios`, p. ej. jugador/jugadores) y, en Gestión de acceso, `codigoLocalizacion` (lo muestra para compartirlo). Si no los manda, se ven igual que antes.
 
@@ -160,3 +160,6 @@ Requiere los paquetes `@wix/pricing-plans` y `@wix/essentials` en el sitio, los 
 ## Seguridad
 
 Repositorio privado. No subir claves ni secretos. La identidad siempre se obtiene en el backend, desde la sesión de Wix o el token SYS verificado, nunca del navegador.
+
+## Gestión de usuarios y roles (01-ene-2027, publicado)
+[Contrato técnico](docs/usuarios-roles.md). SYS backend v0.11.24 y conector v0.1.1 publicados en Wix; HTML canónico v0.4.11 integrado y comprobado en producción VEN EO021. La restricción ADM y cuenta silenciosa aplican transversalmente; no se sustituyeron las interfaces de otras APPs. Consultar contrato y pendientes de validación.

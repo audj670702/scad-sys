@@ -1,6 +1,7 @@
 import { sysPerfilParaMostrar } from 'backend/sysPerfilCore';
 // =====================================================
-// backend/sys.web.js · v0.11.23
+// backend/sys.web.js · v0.11.24
+// v0.11.24: usuario institucional silencioso, ADM reservado a admPrincipal y rol nativo PDV de VEN.
 // v0.11.22: sincroniza referencias TVD al cambiar el ID de la EO.
 // v0.11.21: identidad fundamental para las operaciones SYS de TVD.
 // v0.11.20: Sincronización funcional TVD_USR por EO y conteo de cupo TVD.
@@ -1379,6 +1380,17 @@ export const sysSetEOActive = webMethod(
 // SCaD_EO.codigoContexto.
 // =====================================================
 
+function isSilentEOUser(eo, usrId) {
+    const id = clean(usrId);
+    return !!id && referenceId(eo?.admSys) === id && referenceId(eo?.admPrincipal) !== id;
+}
+
+function eoNativeRoles(eo) {
+    return token(eo?.app, 30) === "VEN" ? ["PDV"] : [];
+}
+
+const silentUserDenied = () => ({ ok: false, code: "ADM_SYS_PROTECTED", mensaje: "La cuenta institucional se gestiona exclusivamente desde SYS." });
+
 export const sysListEOUsers = webMethod(
     Permissions.SiteMember,
     async ({
@@ -1468,7 +1480,7 @@ export const sysListEOUsers = webMethod(
                     suppressAuth: true
                 });
 
-        const mapped = (result.items || []).map(item => mapEOUsrAdmin({
+        const mapped = (result.items || []).filter(item => !isSilentEOUser(eo, item?._id)).map(item => mapEOUsrAdmin({
             ...item,
             esAdmPrincipal: referenceId(eo.admPrincipal) === clean(item?._id),
             esAdmSys: referenceId(eo.admSys) === clean(item?._id)
@@ -1617,6 +1629,8 @@ export const sysSetEOUserCodeAccess = webMethod(
             };
         }
 
+        if (isSilentEOUser(eo, id)) return silentUserDenied();
+
         usr.activoCodigo =
             activoCodigo === true;
 
@@ -1643,9 +1657,7 @@ export const sysSetEOUserCodeAccess = webMethod(
                     ? "Acceso por código activado."
                     : "Acceso por código desactivado.",
             user:
-                mapEOUsrAdmin(
-                    updated
-                )
+                mapEOUsrAdmin({ ...updated, esAdmPrincipal: referenceId(eo.admPrincipal) === id, esAdmSys: referenceId(eo.admSys) === id })
         };
     }
 );
@@ -1721,6 +1733,8 @@ export const sysSetEOUserActive = webMethod(
             };
         }
 
+        if (isSilentEOUser(eo, id)) return silentUserDenied();
+
         usr.activo = activo === true;
         usr.fechaActualizacion = new Date();
 
@@ -1737,7 +1751,7 @@ export const sysSetEOUserActive = webMethod(
                 updated.activo === true
                     ? "Usuario activado."
                     : "Usuario desactivado.",
-            user: mapEOUsrAdmin(updated)
+            user: mapEOUsrAdmin({ ...updated, esAdmPrincipal: referenceId(eo.admPrincipal) === id, esAdmSys: referenceId(eo.admSys) === id })
         };
     }
 );
@@ -1782,6 +1796,7 @@ export const sysGetEORoleLabels = webMethod(
         return {
             ok: true,
             roles: getEOConfigurableRoles(context.eo),
+            rolesNativos: eoNativeRoles(context.eo),
             etiquetas: mapEORoleLabels(context.eo)
         };
     }
@@ -1881,13 +1896,21 @@ export const sysSetEOUserRoles = webMethod(
             };
         }
 
+        if (isSilentEOUser(context.eo, id)) return silentUserDenied();
+
         const requested =
             normalizeUsrRoles(
                 roles
             );
 
-        const enabledRoles = getEOConfigurableRoles(context.eo);
+        const enabledRoles = [...getEOConfigurableRoles(context.eo), ...eoNativeRoles(context.eo)];
         const assigned = normalizeUsrRoles(usr.roles);
+        if (requested.includes("PDV") && !eoNativeRoles(context.eo).includes("PDV")) {
+            return { ok: false, code: "ROL_NO_DISPONIBLE", mensaje: "PDV es un rol nativo exclusivo de VENTAS." };
+        }
+        if (requested.includes("ADM") !== assigned.includes("ADM") && context.esAdmPrincipal !== true) {
+            return { ok: false, code: "ADM_PRINCIPAL_REQUIRED", mensaje: "Sólo el ADM Principal puede otorgar o retirar ADM." };
+        }
         const unavailable = requested.filter(role =>
             role !== "USU" && role !== "ADM" &&
             !enabledRoles.includes(role) && !assigned.includes(role)
@@ -7261,7 +7284,7 @@ function normalizeUsrRoles(
 ) {
 
     const allowed =
-        new Set(["USU", "ADM", ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")]);
+        new Set(["USU", "ADM", "PDV", ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")]);
 
     const input =
         Array.isArray(values)
@@ -7288,7 +7311,7 @@ function normalizeUsrRoles(
         normalized.unshift("USU");
     }
 
-    const order = ["USU", "ADM", ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")];
+    const order = ["USU", "ADM", "PDV", ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")];
 
     return order.filter(
         role =>
