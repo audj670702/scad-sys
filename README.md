@@ -160,3 +160,6 @@ Requiere los paquetes `@wix/pricing-plans` y `@wix/essentials` en el sitio, los 
 ## Seguridad
 
 Repositorio privado. No subir claves ni secretos. La identidad siempre se obtiene en el backend, desde la sesión de Wix o el token SYS verificado, nunca del navegador.
+
+### Instalación PWA v0.1.3 · candidata
+Prioriza beforeinstallprompt, admite navigator.install y usa el elemento install si el navegador lo expone y faltan las otras vías. Oculta el control sin vía disponible. mount admite onInstalled(boolean) para ubicar la referencia fuera del encabezado. En Android y escritorio una marca local por sí sola no confirma instalación. Para consultar getInstalledRelatedApps declarar el manifiesto propio en related_applications. Pruebas con node --test pwa/instalacion/install.test.cjs. Distribuir JS y CSS idénticos en scad-pwa antes de activar TVD v0.4.35.
