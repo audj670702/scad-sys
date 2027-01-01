@@ -299,9 +299,16 @@ function selectedRoles(){
 function roleLabel(role){
   return role==='USU'?'Usuario':role==='ADM'?'Panel ADM':role==='PDV'?'Punto de venta':(state.etiquetasRoles[role]||'Rol '+role);
 }
+function roleDisplayLabel(role,withCode=false){
+  const label=roleLabel(role);
+  if(!state.rolesNativos.includes('PDV'))return label;
+  if(role==='PDV')return label+' (sistema)';
+  if(state.rolesConfigurables.includes(role))return label+' (personalizado'+(withCode?' '+role:'')+')';
+  return label;
+}
 function renderRoleConfiguration(){
   $('#configurableRoles').innerHTML=[...state.rolesNativos,...state.rolesConfigurables].map(r=>
-    `<label class="role"><input data-role="${esc(r)}" type="checkbox"><b>${esc(r)}</b><span>${esc(roleLabel(r))}</span></label>`).join('');
+    `<label class="role"><input data-role="${esc(r)}" type="checkbox"><b>${esc(r)}</b><span>${esc(roleDisplayLabel(r))}</span></label>`).join('');
   $('#roleLabels').innerHTML=state.rolesConfigurables.map(r=>
     `<label>${esc(r)}<input data-label-role="${esc(r)}" maxlength="60" value="${esc(roleLabel(r))}"></label>`).join('');
 }
@@ -338,7 +345,7 @@ function filtered(){
   });
 }
 function renderRoles(x={}){
-  return `<div class="role-badges">${rolesOf(x).map(r=>`<span class="role-badge ${r==='ADM'?'adm':''}">${esc(roleLabel(r))}</span>`).join('')}</div>`;
+  return `<div class="role-badges">${rolesOf(x).map(r=>`<span class="role-badge ${r==='ADM'?'adm':''}">${esc(roleDisplayLabel(r,true))}</span>`).join('')}</div>`;
 }
 function updateSortHeaders(){
   document.querySelectorAll('[data-sort]').forEach(btn=>{
