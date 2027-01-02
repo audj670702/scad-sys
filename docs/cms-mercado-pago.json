@@ -1,0 +1,6 @@
+{
+  "version":"0.1.0",
+  "estado":"desarrollo; pendiente alta y cotejo en Wix; solo backend",
+  "extend":[{"id":"SYS_PagosConexiones","fields":[{"key":"venceMs","type":"NUMBER"},{"key":"credencialCifrada","type":"TEXT"}],"preserve":"permisos ADMIN y registros Stripe existentes; no migrar"}],
+  "collections":[{"id":"SYS_PagosMPOAuth","permissions":{"read":"ADMIN","insert":"ADMIN","update":"ADMIN","remove":"ADMIN"},"fields":[{"key":"tipo","type":"TEXT"},{"key":"proveedor","type":"TEXT"},{"key":"entorno","type":"TEXT"},{"key":"app","type":"TEXT"},{"key":"eoId","type":"TEXT"},{"key":"codigoEO","type":"TEXT"},{"key":"usrId","type":"TEXT"},{"key":"memberId","type":"TEXT"},{"key":"connId","type":"TEXT"},{"key":"creadoMs","type":"NUMBER"},{"key":"venceMs","type":"NUMBER"},{"key":"contenido","type":"TEXT"}],"unique":"_id determinista de intento, retorno, canje o titular; insert exclusivo","retention":"Código y verificador se borran del registro al consumirlos. INTENT/CALLBACK/EXCHANGE vencidos: eliminar periódicamente; conservar SELLER mientras exista conexión; LOCK residual exige revisión de SCaD. Purga programada pendiente antes de uso ordinario."}]
+}
