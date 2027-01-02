@@ -6,7 +6,7 @@ Consultar primero [README.md](../README.md) y [AGENTS.md](../AGENTS.md).
 
 ## Transversalidad definida para la Suite SCaD
 
-Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación PWA incorporada el 28-12-2026; servicio de pagos de EO aprobado el 30-12-2026. Se aplican a las nuevas APPs y a las existentes conforme se intervengan; no implican por sí mismos una orden de modificación o publicación masiva.
+Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación PWA incorporada el 28-12-2026; servicio de pagos de EO aprobado el 30-12-2026. Identificación USR y lectura QR incorporadas como estándar de desarrollo transversal el 02-ene-2027. Se aplican a las nuevas APPs y a las existentes conforme se intervengan; no implican por sí mismos una orden de modificación o publicación masiva.
 
 | Elemento | Clasificación | Referencia o alcance |
 |---|---|---|
@@ -16,6 +16,7 @@ Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación
 | Monitor TVD | Componente transversal de integración | Implementaciones de GESTIÓN y NEWS como referencias de normalización |
 | Instalación PWA | Componente transversal de interfaz y navegador | [Código, diseño y tutorial común](#instalación-pwa--componente-transversal) |
 | Pagos de EO | Servicio transversal de integración | [Arquitectura y piloto VENTAS](pagos.md) · cobros propios de cada EO |
+| Identificación USR y lectura QR | Estándar transversal de identidad e interfaz | [Tarjeta de desarrollo](identificacion-qr.md) · VENTAS publicada, lector de referencia RESIDENCIAL; componente SYS común pendiente |
 
 ### Asistente IA
 
@@ -42,6 +43,10 @@ Criterios aprobados por el responsable de SCaD desde el 25-12-2026; Instalación
 ### Pagos de EO · servicio transversal
 
 **Aprobado el 30-12-2026.** SYS proporciona el núcleo compartido para vinculación de cuentas, modalidades, procesamiento y confirmación; las APPs conservan la lógica específica de pedidos, conceptos, inventario, prestación, ventas y fidelidad. Identidad y permisos mediante SYS; cuentas y pagos aislados por APP/EO. VENTAS es el piloto. La cuenta SCaD PAGOS de Stripe Connect es independiente de SCaD vinculada a Wix y el módulo comercial de suscripciones propias. El ADM Principal configura por autoservicio, sin credenciales técnicas. No se habilita cobro real ni se ordena migración masiva. [Alcance técnico y estado](pagos.md).
+
+### Identificación USR y lectura QR · desarrollo transversal
+
+**Incorporada el 02-ene-2027.** Normaliza la identidad permanente por EO/USR y el lector de QR local, compatible por diseño con Safari mediante jsQR. No sustituye autenticación, roles ni contratos de acceso temporal. VENTAS v0.1.10-dev es la primera implementación publicada; el componente central común SYS queda por desarrollar. [Tarjeta técnica y fuentes](identificacion-qr.md). Adoptar progresivamente, sólo en APPs que lo requieran y mediante intervención autorizada.
 
 ### Instalación PWA · componente transversal
 
