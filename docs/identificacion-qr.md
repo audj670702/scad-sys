@@ -1,0 +1,45 @@
+# SYS · Identificación permanente de USR y lectura QR
+
+**Tarjeta de desarrollo transversal · v0.1.0 · 02-ene-2027.**  
+**Estado:** estándar documental autorizado; primera implementación publicada en VENTAS. Lector basado en RESIDENCIAL. La extracción y distribución de un componente común SYS está pendiente de desarrollo específico; no se declara una API común ya operativa. Adoptar progresivamente cuando se intervengan las APPs que requieran identificación por QR, sin migración masiva ni cambios automáticos de código.
+
+## Propósito y alcance
+
+Identificar a un usuario registrado ante un operador autorizado de su EO para vincular una operación a su identidad SYS, mediante un código legible y su representación QR. El mecanismo de identidad/lectura es transversal; la aplicación conserva sus procesos, permisos, datos y acciones (venta, historial, asistencia u otros que se definan). No confundir identificación con autenticación, autorización ni QR de acceso temporal.
+
+## Contrato de identificación
+
+- Fuente única: identidad SYS verificada de `SCaD_EO` y `SCaD_USR` (`codigoEO`, `codigoUSR`, APP, contexto, estado activo y roles). Preservar el identificador interno e inmutable del registro (`_id`) para relaciones, historial y auditoría. No crear cuentas duplicadas ni un registro de generación de QR.
+- Formato humano: `EEE-UUUU-XXX`, por ejemplo `021-0234-AKJ` (ilustrativo, no valor de un usuario real). Los dos primeros bloques conservan los dígitos de EO y USR sin prefijos, con anchura mínima 3 y 4; no truncar números ni eliminar ceros iniciales. El último contiene tres letras de comprobación determinista, mayúsculas sin I/O en el piloto. El QR contiene exactamente ese texto; admite captura manual del mismo valor.
+- Permanente mientras los códigos SYS de origen no cambien: sin temporizador, caducidad, regeneración periódica, UUID adicional, secreto ni CMS de generación. Revocación por el estado real del usuario/EO y permisos; no por vencimiento del QR. Antes de generar o resolver, verificar existencia, unicidad, APP, contexto, EO y USU activo y excluir la cuenta institucional silenciosa admSYS según [reglas de usuarios y roles](usuarios-roles.md).
+- La comprobación detecta errores de captura, no es firma ni prueba de posesión. El QR es copiable; no es contraseña, token SYS, permiso para entrar a una cuenta, autorizar compras/cargos/canjes ni confirmar identidad física. No incorporar nombre, correo, documentos, tokens ni credenciales. Tratar el código como referencia de usuario y limitar su consulta a operadores autorizados. Solicitar autorización/confirmación de la operación bajo las reglas de cada APP.
+- El backend identifica al operador mediante sesión SYS verificada y valida su rol, EO y alcance. Resuelve al USR en el contexto de la misma EO/APP, comprueba sintaxis, letras de validación, unicidad y estado; deniega códigos malformados, ajenos o usuarios inactivos/silenciosos. Revalida al ejecutar la operación. No confiar en el código ni identidad declarados por el navegador. No registrar operaciones sólo por escanear.
+- Los QR que representan invitaciones, visitas, accesos temporales, aprobaciones u otros permisos siguen su propio contrato de vigencia/revocación. No convertirlos automáticamente a identificadores permanentes.
+
+## Presentación y lectura (estándar de interfaz)
+
+- `Mi QR`: acceso directo en la barra superior de la APP cuando el perfil autenticado y habilitado devuelve identidad válida; también desde Mi cuenta cuando corresponda. Modal compacto e independiente, QR de alto contraste y zona silenciosa, código legible debajo, cierre y devolución de foco al control. No abrir el flujo de compra ni cargar otro módulo. No mostrar temporizador ni opción de regenerar. Limpiar al cerrar o cambiar la sesión/contexto.
+- Operador: acción explícita para abrir cámara, video `playsinline`/silenciado, preferencia de cámara posterior mediante `getUserMedia` (sólo video), HTTPS y permisos concedidos. Decodificar localmente los fotogramas con `jsQR` 1.4.0 sobre canvas (ancho máximo de referencia 640 px, intervalo ~180 ms). No depender exclusivamente de `BarcodeDetector`, que no es una base común válida para todos los navegadores. Ofrecer entrada manual y mensajes claros ante incompatibilidad, rechazo del permiso o fallo de decodificación.
+- Detener bucle y todas las pistas de cámara al reconocer un código válido, cancelar, cambiar de vista/usuario/contexto, abrir el modal de identificación, ocultar la pestaña o salir de la página. Invalidar respuestas tardías y solicitudes de cámara que se resuelvan tras cancelar. No transmitir vídeo, fotogramas ni archivos al backend; enviar únicamente el valor leído para validación autorizada.
+- Reutilizar un decodificador versionado y su licencia, preferentemente distribuido como recurso común y cargado bajo demanda. Mantener un lector reutilizable independiente del formato y de la lógica de negocio de la APP. Evitar duplicar la cámara o las reglas SYS en cada implementación. Antes de centralizar, contrastar los contratos existentes y conservar compatibilidad durante la sustitución.
+
+## Implementaciones de referencia y fronteras
+
+| APP / fuente | Alcance y estado |
+|---|---|
+| VENTAS | Cliente v0.1.10-dev, `venCore.js` v0.1.10-dev y `venPdv.js` v0.1.3: identificación de comprador registrado para venta directa PDV. `venContexto.codigoComercial` sólo se devuelve desde perfil verificado; `codigoCliente` CLI continúa como identificador interno/compatibilidad. |
+| RESIDENCIAL | `startVisitScanner` en `visit-qr.js`: modelo de cámara, canvas y jsQR para visitas. Su filtro de seis caracteres es propio del contrato de visitas; no se trasladan sus reglas de autorización o vigencia al USR permanente. |
+| SYS | `SCaD_USR`, `SCaD_EO`, contexto, roles y autenticación existentes. No se ha instalado un nuevo motor central de QR ni se han modificado backend, CMS o autenticación SYS para este piloto. |
+
+**Detalle de compatibilidad VENTAS:** el checksum publicado usa SHA-256 con dominio `SCAD|VEN|CLIENTE|V2|`, componentes EO/USR y alfabeto de 24 letras; el algoritmo exacto está en `pdvCodigoComercial` / `commercialCheck` de `venPdv.js`. Acepta bloques de hasta 22 dígitos cada uno, sin truncar; su representación QR emplea versión 3-L y ASCII. No cambiar dominio, cálculo ni formato de los códigos ya emitidos sin un plan de compatibilidad. La generalización del contrato y el dominio común para otras APPs se definirá al extraer el componente central, preservando los identificadores previamente difundidos. El piloto conserva CLI/USR y QR V1 temporal para clientes antiguos/reintentos; la nueva APP no genera esos QR. Las ventas y la fidelidad se vinculan al USR real y el público no registrado no genera puntos; esta última es una regla específica de VENTAS, no del lector SYS.
+
+## Fuentes canónicas y validación
+
+- [Contrato de venta directa y evolución QR](https://github.com/audj670702/scad-ventas/blob/main/docs/venta-directa-app.md). [Backend venPdv](https://github.com/audj670702/scad-ventas/blob/main/backend/venPdv.js), [venCore](https://github.com/audj670702/scad-ventas/blob/main/backend/venCore.js), [pruebas de venta directa](https://github.com/audj670702/scad-ventas/blob/main/tests/venDirectaApp.test.js). No copiar código backend especializado de VEN a SYS.
+- [Cliente VENTAS, versión publicada](https://github.com/audj670702/ventas/tree/483ec2585d7fea9dde6a4560220dd792b91d44f3): `app.js` (`showMyQR`, `qrMatrix`, `loadQRDecoder`, `scanBuyerQR`, `stopQRScanner`), `index.html`, `styles.css` y `tests/client.test.cjs`. [jsQR local 1.4.0 y licencia Apache-2.0](https://github.com/audj670702/ventas/tree/483ec2585d7fea9dde6a4560220dd792b91d44f3/vendor); [fuente original identificada](https://github.com/cozmo/jsQR/tree/8e6a036beafa7053dd44b1b76ac578d22b1b3311).
+- [RESIDENCIAL · lector de visitas](https://github.com/audj670702/scad-residencial/blob/main/visit-qr.js).
+- VENTAS publicado el 02-ene-2027: Wix confirmado 12:50 a. m. (hora local) y [GitHub Pages #18 exitoso](https://github.com/audj670702/ventas/actions/runs/53262623123). 82 pruebas backend y suite cliente simuladas aprobadas, incluida decodificación real, cámara simulada sin BarcodeDetector, cierre y regresión de venta directa. En producción EO021, autenticación, catálogo, acceso Mi QR y mismo código al cerrar/reabrir verificados; no se ejecutaron ventas, cobros ni cambios de roles. Cámara física iPad/Safari y operación real PDV pendientes.
+
+## Siguiente intervención autorizada
+
+Cuando se solicite el desarrollo común SYS: contrastar las fuentes, definir API de identificación y lector con adaptadores por APP (sin duplicar SYS), decidir la distribución versionada y asegurar estabilidad del código VEN. Validar dirección directa/manual, códigos cruzados, usuario/EO desactivados, rol no autorizado, reintentos, cancelación y cámara real en Safari/iPad, Android/Chrome y escritorio. Publicar primero el recurso/contrato común y después cada APP consumidora, sólo con autorización expresa. Esta tarjeta no modifica implementaciones existentes ni autoriza publicación de software.
